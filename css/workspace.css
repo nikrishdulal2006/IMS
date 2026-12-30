@@ -419,6 +419,43 @@
   font-weight: 700;
 }
 
+.account-settings {
+  display: grid;
+  gap: 16px;
+  max-width: 620px;
+}
+
+.account-settings .form-card {
+  margin: 0;
+}
+
+.account-settings .form-group + .form-group {
+  margin-top: 14px;
+}
+
+.account-email-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.account-email-status strong {
+  color: var(--fg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.account-settings-note {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
 .app.sidebar-collapsed .sidebar {
   width: 64px;
   flex-basis: 64px;

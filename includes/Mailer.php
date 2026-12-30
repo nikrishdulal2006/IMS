@@ -1,10 +1,11 @@
 <?php
-function sendOtpMail($email, $otp)
+function sendOtpMail($email, $otp, $purpose = 'reset')
 {
     // Admin sender configuration
     $fromEmail = 'itsnikrish@gmail.com';
     $fromName = 'IMS Nepal';
-    $subject = 'IMS Nepal - Password Reset OTP';
+    $isVerification = $purpose === 'verify_email';
+    $subject = $isVerification ? 'IMS Nepal - Verify recovery email' : 'IMS Nepal - Password Reset OTP';
 
     $to = trim((string)$email);
     if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -17,13 +18,13 @@ function sendOtpMail($email, $otp)
     // HTML email body
     $htmlBody = '<div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f8fafc; border-radius: 10px;">
         <h2 style="color: #0f172a;">IMS Nepal</h2>
-        <p>Your OTP code is:</p>
+        <p>' . ($isVerification ? 'Your recovery email verification code is:' : 'Your password reset code is:') . '</p>
         <div style="font-size: 32px; font-weight: bold; background: white; padding: 20px; text-align: center; border-radius: 8px;">' . $safeOtp . '</div>
         <p>This OTP is valid for <strong>2 minutes</strong>.</p>
     </div>';
 
     // Plain text body
-    $textBody = "IMS Nepal\n\nYour OTP is: $otp\n\nValid for 2 minutes.";
+    $textBody = "IMS Nepal\n\n" . ($isVerification ? 'Recovery email verification code' : 'Password reset code') . ": $otp\n\nValid for 2 minutes.";
 
     $boundary = '----=_Part_' . bin2hex(random_bytes(16));
     $headers = [

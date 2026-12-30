@@ -15,7 +15,7 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=5">
-    <link rel="stylesheet" href="css/login.css?v=35">
+    <link rel="stylesheet" href="css/login.css?v=37">
     <script src="assets/js/auth.js?v=2" defer></script>
 </head>
 <body class="auth-page">
@@ -77,7 +77,7 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
                     </div>
                     <button class="auth-submit" type="submit" data-submit-button>Sign in</button>
                 <?php elseif ($resetStage === 'email'): ?>
-                    <p class="auth-help">Enter your username and account email to receive a reset code.</p>
+                    <p class="auth-help">Enter your username and recovery email to receive a reset code.</p>
                     <div class="auth-field">
                         <label for="auth-username">Username</label>
                         <input type="text" id="auth-username" name="username" required maxlength="15"
@@ -85,7 +85,7 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
                                value="<?php echo htmlspecialchars(is_scalar($_POST['username'] ?? '') ? (string)($_POST['username'] ?? '') : '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="auth-field">
-                        <label for="auth-email">Account email</label>
+                        <label for="auth-email">Recovery email</label>
                         <input type="email" id="auth-email" name="email" required autocomplete="email"
                                value="<?php echo htmlspecialchars(is_scalar($_POST['email'] ?? '') ? (string)($_POST['email'] ?? '') : '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>

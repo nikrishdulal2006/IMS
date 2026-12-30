@@ -13,7 +13,7 @@ require_once __DIR__ . '/dashboard/helpers.php';
 
 $staffName = $_SESSION['username'];
 
-$allowedViews = ['overview', 'list', 'sale_add', 'sales'];
+$allowedViews = ['overview', 'list', 'sale_add', 'sales', 'account'];
 $view = $_GET['view'] ?? 'overview';
 
 if (!in_array($view, $allowedViews, true)) {
@@ -22,6 +22,10 @@ if (!in_array($view, $allowedViews, true)) {
 
 $errorMessage = '';
 $successMessage = '';
+
+if ($view === 'account') {
+    require __DIR__ . '/staff/account_settings.php';
+}
 
 $productSearch = isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '';
 $products = [];
@@ -154,6 +158,7 @@ $pageTitles = [
     'list' => 'Inventory',
     'sale_add' => 'Record Sale',
     'sales' => 'My Sales',
+    'account' => 'My account',
 ];
 
 $dashboardScript = 'Staff_dashboard.php';
@@ -170,6 +175,7 @@ $viewMap = [
     'list' => 'staff/views/staff_products.php',
     'sale_add' => 'views/record_sale.php',
     'sales' => 'staff/views/staff_sales.php',
+    'account' => 'staff/views/account.php',
 ];
 
 $viewFile = __DIR__ . '/' . $viewMap[$view];

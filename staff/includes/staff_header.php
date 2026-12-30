@@ -22,6 +22,9 @@ $navigationGroups = [
         ['label' => 'Record sale', 'view' => 'sale_add', 'href' => 'Staff_dashboard.php?view=sale_add', 'icon' => 'sales'],
         ['label' => 'My sales', 'view' => 'sales', 'href' => 'Staff_dashboard.php?view=sales', 'icon' => 'history'],
     ],
+    'Account' => [
+        ['label' => 'My account', 'view' => 'account', 'href' => 'Staff_dashboard.php?view=account', 'icon' => 'staff'],
+    ],
 ];
 ?>
 <!DOCTYPE html>
@@ -33,7 +36,7 @@ $navigationGroups = [
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=5">
     <link rel="stylesheet" href="css/app.css?v=23">
-    <link rel="stylesheet" href="css/workspace.css?v=2">
+    <link rel="stylesheet" href="css/workspace.css?v=4">
     <script src="assets/js/dashboard.js?v=11" defer></script>
 </head>
 <body>
