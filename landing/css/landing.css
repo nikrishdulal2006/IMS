@@ -1,13 +1,8 @@
 /* IMS Nepal - Desktop Minimalistic Landing Styles */
 :root {
-  --bg: #FFFFFF;
-  --surface: #F7F8F7;
-  --ink: #171717;
-  --muted: #666666;
-  --line: #E5E5E5;
-  --accent: #2E7D4B;
-  --accent-hover: #1B5E32;
-  --font: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --ink: var(--fg);
+  --muted: var(--fg-muted);
+  --line: var(--border);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
@@ -33,6 +28,22 @@ img { max-width: 100%; height: auto; display: block; }
 .nav-links a:hover { color: var(--accent); text-decoration: none; }
 .nav-links a[aria-current="page"] { color: var(--accent); font-weight: 700; }
 .header-actions { display: flex; gap: 1rem; align-items: center; }
+.site-header .theme-toggle {
+  display: inline-grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.site-header .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+.theme-toggle-moon { display: none; }
+:root[data-theme="dark"] .theme-toggle-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle-moon { display: inline; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 .btn-outline {
   display: inline-flex; align-items: center; justify-content: center;
   font-size: 0.9rem; font-weight: 600; color: var(--ink);
@@ -56,7 +67,7 @@ img { max-width: 100%; height: auto; display: block; }
 .hero-visual { display: flex; justify-content: center; align-items: center; }
 .home-visual { position: relative; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 6px; background: var(--surface); }
 .home-visual img { width: 100%; height: 100%; object-fit: cover; }
-.home-visual-note { position: absolute; left: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 0.85rem; width: calc(100% - 2rem); max-width: 340px; padding: 1rem 1.15rem; border: 1px solid rgba(229, 229, 229, 0.9); border-radius: 6px; background: rgba(255, 255, 255, 0.96); }
+.home-visual-note { position: absolute; left: 1rem; bottom: 1rem; display: flex; align-items: center; gap: 0.85rem; width: calc(100% - 2rem); max-width: 340px; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .home-visual-note > span:last-child { display: flex; flex-direction: column; }
 .home-visual-note strong { font-size: 0.9rem; }
 .home-visual-note small { color: var(--muted); font-size: 0.8rem; }
@@ -86,7 +97,7 @@ img { max-width: 100%; height: auto; display: block; }
 .info-hero p { font-size: 1.1rem; color: var(--muted); line-height: 1.7; margin-bottom: 1.75rem; max-width: 52ch; }
 .about-visual { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 6px; background: var(--surface); }
 .about-visual img { width: 100%; height: 100%; object-fit: cover; }
-.about-visual figcaption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; display: flex; flex-direction: column; gap: 0.2rem; padding: 1rem 1.15rem; border: 1px solid rgba(229, 229, 229, 0.9); border-radius: 6px; background: rgba(255, 255, 255, 0.96); }
+.about-visual figcaption { position: absolute; right: 1rem; bottom: 1rem; left: 1rem; display: flex; flex-direction: column; gap: 0.2rem; padding: 1rem 1.15rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
 .about-visual figcaption span { color: var(--accent); font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; }
 .about-visual figcaption strong { font-size: 0.95rem; }
 .about-actions { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }

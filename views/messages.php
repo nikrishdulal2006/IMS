@@ -27,11 +27,14 @@ $view = $view ?? '';
 $showAlerts = $showAlerts ?? false;
 ?>
 <?php if ($errorMessage !== ''): ?>
-    <div class="msg msg-error"><?php echo htmlspecialchars($errorMessage); ?></div>
+    <div class="msg msg-error" role="alert"><?php echo htmlspecialchars($errorMessage, ENT_QUOTES, 'UTF-8'); ?></div>
 <?php endif; ?>
 
 <?php if ($successMessage !== ''): ?>
-    <div class="msg msg-success"><?php echo htmlspecialchars($successMessage); ?></div>
+    <div class="msg msg-success toast-message" role="status" aria-live="polite" data-toast>
+        <span><?php echo htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8'); ?></span>
+        <button type="button" class="toast-dismiss" data-toast-dismiss aria-label="Dismiss notification">&times;</button>
+    </div>
 <?php endif; ?>
 
 <?php if (!empty($bannerNotes) && $showAlerts && $view !== 'notifications'): ?>

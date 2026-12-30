@@ -8,6 +8,11 @@
     <div class="toolbar-left"><strong>My Sales</strong></div>
 </div>
 
+<p class="table-result-count">
+    Showing <?php echo $staffSalesTotalRows === 0 ? 0 : (($staffSalesPage - 1) * $staffSalesPageSize + 1); ?>–<?php echo min($staffSalesPage * $staffSalesPageSize, $staffSalesTotalRows); ?>
+    of <?php echo number_format($staffSalesTotalRows); ?> transactions
+</p>
+
 <div class="table-wrap">
     <?php if (empty($sales)): ?>
         <div class="empty-state">
@@ -44,3 +49,20 @@
         </table>
     <?php endif; ?>
 </div>
+
+<?php if ($staffSalesTotalPages > 1): ?>
+    <?php
+    $staffSalesPageQuery = $_GET;
+    unset($staffSalesPageQuery['sales_page']);
+    $staffSalesPageUrl = 'Staff_dashboard.php?' . http_build_query($staffSalesPageQuery);
+    ?>
+    <nav class="pagination" aria-label="My sales pages">
+        <?php if ($staffSalesPage > 1): ?>
+            <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($staffSalesPageUrl . '&sales_page=' . ($staffSalesPage - 1), ENT_QUOTES, 'UTF-8'); ?>">Previous</a>
+        <?php endif; ?>
+        <span>Page <?php echo $staffSalesPage; ?> of <?php echo $staffSalesTotalPages; ?></span>
+        <?php if ($staffSalesPage < $staffSalesTotalPages): ?>
+            <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($staffSalesPageUrl . '&sales_page=' . ($staffSalesPage + 1), ENT_QUOTES, 'UTF-8'); ?>">Next</a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>

@@ -8,10 +8,11 @@ A PHP/MySQL inventory and sales application with separate administrator and staf
 
 | Area | Capability |
 |------|------------|
-| **Inventory** | Product catalog, stock adjustments, movement history, low-stock alerts |
-| **Sales** | Record sales, deduct stock, generate bills and printable receipts |
-| **Reporting** | Filter sales and summarize by product, staff member, and day |
+| **Inventory** | Search, filter, sort, and page through products; review stock adjustments, movement history, and low-stock alerts |
+| **Sales** | Record sales, deduct stock, generate bills and printable receipts, and export filtered transactions |
+| **Reporting** | Period-based dashboard, filtered sales, and summaries by product, staff member, and day |
 | **Accounts** | Admin-managed staff, self-registration, email-based password recovery |
+| **Experience** | Responsive administrator/staff workspaces, persistent light/dark theme, CSRF-protected forms |
 
 **Business rules:** VAT is 13%; low stock is 10 units or fewer; each sale records one product and a unique bill number.
 
@@ -28,15 +29,16 @@ A PHP/MySQL inventory and sales application with separate administrator and staf
 
 ---
 
-## Run Locally (XAMPP)
+## Run Locally (WAMP or XAMPP)
 
-1. Place the project at `C:\xampp\htdocs\IMS`.
-2. Start Apache and MySQL.
+1. Place the project in the web server's document root (for example, `C:\xampp\htdocs\IMS` for XAMPP or `D:\wamp64\www\IMS` for a standard WAMP install).
+2. Start Apache and MySQL/MariaDB from the server control panel.
 3. Configure the database connection in `config/connector.php`.
 4. Ensure the `ims` database is already initialized with the project schema and an administrator account.
 5. Open [http://localhost/IMS/](http://localhost/IMS/) for the landing page, or [http://localhost/IMS/signin.php](http://localhost/IMS/signin.php) to sign in.
 
 *The default connection settings target database `ims` on `localhost:3306`, user `root`, with an empty password. The application does not create or reset the database or administrator account.*
+*Normal page requests do not run schema migrations. Review and back up the database before applying any SQL migration manually.*
 
 ---
 
@@ -46,6 +48,8 @@ A PHP/MySQL inventory and sales application with separate administrator and staf
 |---------|----------|-------|
 | Database connection | `config/connector.php` | Use a dedicated database account outside local development. |
 | Password-reset email | PHP `sendmail_path`, `includes/Mailer.php` | Configure a sendmail-compatible relay and sender details. Email is optional. |
+| Theme | Browser local storage | Each browser can remember its light/dark preference. |
+| Apache errors | `.htaccess` | Custom 403/404/500 pages assume the app is mounted at `/IMS`; update `ErrorDocument` paths if the URL prefix changes. |
 
 ---
 
@@ -98,7 +102,7 @@ landing/index.php Public product landing page
 - Each sale contains one product.
 - Newly self-registered accounts use the staff role.
 - Email recovery depends on server mail configuration.
-- No automated test suite or build command is configured.
+- No automated test suite or build command is configured. For a basic syntax check, run `php -l` on the changed PHP files; use a read-only database connection to verify local schema compatibility.
 
 ---
 

@@ -14,6 +14,8 @@ $salesTotal = $salesTotal ?? 0;
 $salesByProduct = $salesByProduct ?? [];
 $salesByDay = $salesByDay ?? [];
 $salesByRecorderProduct = $salesByRecorderProduct ?? [];
+$reportTotals = $reportTotals ?? ['transactions' => 0];
+$reportTransactionCount = (int)$reportTotals['transactions'];
 $products = $products ?? [];
 $categories = $categories ?? [];
 $reportFrom = $reportFrom ?? '';
@@ -73,6 +75,13 @@ $reportCategory = $reportCategory ?? '';
                 <?php if ($reportFrom !== '' || $reportTo !== '' || $reportProductId !== '' || $reportCategory !== ''): ?>
                     <a href="dashboard.php?view=report" class="btn btn-ghost">Clear</a>
                 <?php endif; ?>
+                <?php
+                $exportQuery = $_GET;
+                $exportQuery['view'] = 'report';
+                $exportQuery['export'] = 'csv';
+                ?>
+                <a class="btn btn-secondary" href="dashboard.php?<?php echo htmlspecialchars(http_build_query($exportQuery), ENT_QUOTES, 'UTF-8'); ?>">Export transactions</a>
+                <button class="btn btn-secondary no-print" type="button" data-print>Print</button>
             </div>
         </form>
     </section>
@@ -93,12 +102,12 @@ $reportCategory = $reportCategory ?? '';
         <div class="stat-card sales-metric-transactions">
             <div class="sales-summary-metric-content">
                 <div class="stat-label">Transactions</div>
-                <div class="stat-value"><?php echo count($filteredSales); ?></div>
+                <div class="stat-value"><?php echo number_format($reportTransactionCount); ?></div>
             </div>
         </div>
     </section>
 
-    <?php if (empty($filteredSales)): ?>
+    <?php if ($reportTransactionCount === 0): ?>
         <section class="sales-summary-empty">
             <h2>No sales match these filters</h2>
         </section>

@@ -6,8 +6,8 @@
  */
 $pageTitle    = 'About IMS Nepal | Inventory and Sales Management';
 $currentPage  = 'about';
-$extraStyles  = ['css/site.css?v=2', 'css/about.css?v=1'];
-$extraScripts = ['assets/home.js?v=1'];
+$extraStyles  = ['css/site.css?v=4', 'css/about.css?v=3'];
+$extraScripts = ['assets/home.js?v=3'];
 
 require_once __DIR__ . '/../includes/functions.php';
 

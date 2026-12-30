@@ -57,7 +57,7 @@ table.records th {
 table.records td {
   padding: 13px 16px;
   vertical-align: top;
-  border-top: 1px solid #EFF1EE;
+  border-top: 1px solid var(--line);
 }
 
 table.records td:first-child {

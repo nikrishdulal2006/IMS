@@ -15,6 +15,8 @@
   /* ── Module selector ─────────────────────────────────────────────────── */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-module-tab]'));
   var panels = Array.prototype.slice.call(document.querySelectorAll('[data-module-panel]'));
+  var previewTabs = Array.prototype.slice.call(document.querySelectorAll('[data-preview-tab]'));
+  var previewPanels = Array.prototype.slice.call(document.querySelectorAll('[data-preview-panel]'));
 
   function selectTab(tab) {
     var name = tab.getAttribute('data-module-tab');
@@ -61,6 +63,50 @@
         event.preventDefault();
         next.focus();
         selectTab(next);
+      }
+    });
+  });
+
+  function selectPreviewTab(tab) {
+    var name = tab.getAttribute('data-preview-tab');
+
+    previewTabs.forEach(function (item) {
+      var selected = item === tab;
+      item.setAttribute('aria-selected', selected ? 'true' : 'false');
+      item.tabIndex = selected ? 0 : -1;
+    });
+
+    previewPanels.forEach(function (panel) {
+      var selected = panel.getAttribute('data-preview-panel') === name;
+      if (selected) {
+        panel.removeAttribute('hidden');
+      } else {
+        panel.setAttribute('hidden', '');
+      }
+    });
+  }
+
+  previewTabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      selectPreviewTab(tab);
+    });
+
+    tab.addEventListener('keydown', function (event) {
+      var index = previewTabs.indexOf(tab);
+      var next = null;
+      if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+        next = previewTabs[(index + 1) % previewTabs.length];
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+        next = previewTabs[(index - 1 + previewTabs.length) % previewTabs.length];
+      } else if (event.key === 'Home') {
+        next = previewTabs[0];
+      } else if (event.key === 'End') {
+        next = previewTabs[previewTabs.length - 1];
+      }
+      if (next) {
+        event.preventDefault();
+        next.focus();
+        selectPreviewTab(next);
       }
     });
   });

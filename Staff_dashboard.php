@@ -13,28 +13,64 @@ require_once __DIR__ . '/dashboard/helpers.php';
 
 $staffName = $_SESSION['username'];
 
-$allowedViews = ['list', 'sale_add', 'sales'];
-$view = $_GET['view'] ?? 'list';
+$allowedViews = ['overview', 'list', 'sale_add', 'sales'];
+$view = $_GET['view'] ?? 'overview';
 
 if (!in_array($view, $allowedViews, true)) {
-    $view = 'list';
+    $view = 'overview';
 }
 
 $errorMessage = '';
 $successMessage = '';
 
-$products = $pdo
-    ->query('SELECT * FROM products ORDER BY id')
-    ->fetchAll(PDO::FETCH_ASSOC);
+$productSearch = isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '';
+$products = [];
+if ($view === 'list') {
+    $staffProductPage = max(1, (int)($_GET['product_page'] ?? 1));
+    $staffProductPageSize = 15;
+    $productWhere = '';
+    $productParams = [];
+    if ($productSearch !== '') {
+        $productWhere = " WHERE CONCAT_WS(' ', name, product_id, category, COALESCE(description, '')) LIKE ?";
+        $productParams[] = '%' . $productSearch . '%';
+    }
 
-$salesStatement = $pdo->prepare(
-    'SELECT * FROM sales
-     WHERE staff_name = ?
-     ORDER BY sale_date DESC, created_at DESC'
-);
+    $countProducts = $pdo->prepare('SELECT COUNT(*) FROM products' . $productWhere);
+    $countProducts->execute($productParams);
+    $staffProductTotalRows = (int)$countProducts->fetchColumn();
+    $staffProductTotalPages = max(1, (int)ceil($staffProductTotalRows / $staffProductPageSize));
+    $staffProductPage = min($staffProductPage, $staffProductTotalPages);
+    $productOffset = ($staffProductPage - 1) * $staffProductPageSize;
+    $productStatement = $pdo->prepare(
+        'SELECT * FROM products' . $productWhere .
+        ' ORDER BY name, id LIMIT ' . $staffProductPageSize . ' OFFSET ' . $productOffset
+    );
+    $productStatement->execute($productParams);
+    $products = $productStatement->fetchAll(PDO::FETCH_ASSOC);
+} elseif ($view === 'sale_add') {
+    $products = $pdo->query('SELECT * FROM products ORDER BY name, id')->fetchAll(PDO::FETCH_ASSOC);
+}
 
-$salesStatement->execute([$staffName]);
-$sales = $salesStatement->fetchAll(PDO::FETCH_ASSOC);
+$sales = [];
+$staffSalesPage = max(1, (int)($_GET['sales_page'] ?? 1));
+$staffSalesPageSize = 20;
+$staffSalesTotalRows = 0;
+$staffSalesTotalPages = 1;
+if ($view === 'sales') {
+    $countSales = $pdo->prepare('SELECT COUNT(*) FROM sales WHERE staff_name = ?');
+    $countSales->execute([$staffName]);
+    $staffSalesTotalRows = (int)$countSales->fetchColumn();
+    $staffSalesTotalPages = max(1, (int)ceil($staffSalesTotalRows / $staffSalesPageSize));
+    $staffSalesPage = min($staffSalesPage, $staffSalesTotalPages);
+    $salesOffset = ($staffSalesPage - 1) * $staffSalesPageSize;
+    $salesStatement = $pdo->prepare(
+        'SELECT * FROM sales WHERE staff_name = ?
+         ORDER BY sale_date DESC, created_at DESC, id DESC
+         LIMIT ' . $staffSalesPageSize . ' OFFSET ' . $salesOffset
+    );
+    $salesStatement->execute([$staffName]);
+    $sales = $salesStatement->fetchAll(PDO::FETCH_ASSOC);
+}
 
 // Allow staff to download only their own invoices.
 if (($_GET['download'] ?? '') === 'pdf' && isset($_GET['sale_id'])) {
@@ -68,27 +104,69 @@ if (
         $view = 'sale_add';
     }
 
-    $salesStatement->execute([$staffName]);
-    $sales = $salesStatement->fetchAll(PDO::FETCH_ASSOC);
+    if ($view === 'sales') {
+        $salesStatement = $pdo->prepare(
+            'SELECT * FROM sales
+             WHERE staff_name = ?
+             ORDER BY sale_date DESC, created_at DESC, id DESC
+             LIMIT ' . $staffSalesPageSize . ' OFFSET ' . (($staffSalesPage - 1) * $staffSalesPageSize)
+        );
+        $salesStatement->execute([$staffName]);
+        $sales = $salesStatement->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 
 $customers = $view === 'sale_add'
     ? getCustomers($pdo)
     : [];
 
+if ($view === 'overview') {
+    $monthStart = (new DateTimeImmutable('first day of this month'))->format('Y-m-d');
+    $today = (new DateTimeImmutable('today'))->format('Y-m-d');
+    $staffSummaryStatement = $pdo->prepare(
+        'SELECT COUNT(*) AS transactions, COALESCE(SUM(total), 0) AS revenue,
+                COALESCE(SUM(quantity), 0) AS units
+         FROM sales WHERE staff_name = ? AND sale_date BETWEEN ? AND ?'
+    );
+    $staffSummaryStatement->execute([$staffName, $monthStart, $today]);
+    $staffMonthSummary = $staffSummaryStatement->fetch(PDO::FETCH_ASSOC);
+
+    $recentSalesStatement = $pdo->prepare(
+        'SELECT id, bill_no, product_name, quantity, total, sale_date
+         FROM sales WHERE staff_name = ?
+         ORDER BY created_at DESC, id DESC LIMIT 5'
+    );
+    $recentSalesStatement->execute([$staffName]);
+    $staffRecentSales = $recentSalesStatement->fetchAll(PDO::FETCH_ASSOC);
+
+    $staffInventorySummary = $pdo->query(
+        'SELECT COUNT(*) AS products, COALESCE(SUM(quantity), 0) AS units,
+                SUM(CASE WHEN quantity <= ' . LOW_STOCK_THRESHOLD . ' THEN 1 ELSE 0 END) AS low_stock
+         FROM products'
+    )->fetch(PDO::FETCH_ASSOC);
+    $staffLowStockProducts = $pdo->query(
+        'SELECT id, name, product_id, quantity
+         FROM products WHERE quantity <= ' . LOW_STOCK_THRESHOLD . '
+         ORDER BY quantity ASC, name ASC LIMIT 5'
+    )->fetchAll(PDO::FETCH_ASSOC);
+}
+
 $pageTitles = [
-    'list' => 'Dashboard',
+    'overview' => 'Overview',
+    'list' => 'Inventory',
     'sale_add' => 'Record Sale',
     'sales' => 'My Sales',
 ];
 
 $pageSubtitles = [
-    'list' => 'Check stock before you sell.',
+    'overview' => 'Your sales performance and current inventory availability.',
+    'list' => 'Check available stock before recording a sale.',
     'sale_add' => 'Stock and totals update the moment you save.',
     'sales' => 'Every sale you recorded, with PDF receipts.',
 ];
 
 $dashboardScript = 'Staff_dashboard.php';
+$pageSub = $pageSubtitles;
 $pageTitle = $pageTitles[$view];
 
 require_once __DIR__ . '/staff/includes/staff_header.php';
@@ -98,6 +176,7 @@ require_once __DIR__ . '/staff/includes/staff_header.php';
 
 <?php
 $viewMap = [
+    'overview' => 'staff/views/staff_overview.php',
     'list' => 'staff/views/staff_products.php',
     'sale_add' => 'views/record_sale.php',
     'sales' => 'staff/views/staff_sales.php',

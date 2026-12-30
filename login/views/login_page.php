@@ -34,7 +34,7 @@ $pageTitle =
 <head>
 
     <meta charset="UTF-8">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>
         <?php
         echo htmlspecialchars(
@@ -44,14 +44,23 @@ $pageTitle =
         | IMS Nepal
     </title>
 
-    <link
-        rel="stylesheet"
-        href="css/login.css?v=28"
-    >
+    <script src="assets/js/theme.js?v=1"></script>
+    <link rel="stylesheet" href="css/tokens.css?v=1">
+    <link rel="stylesheet" href="css/login.css?v=32">
+    <script src="assets/js/auth.js?v=1" defer></script>
 
 </head>
 <body>
 <div class="auth-shell">
+    <div class="auth-tools">
+        <a href="landing/index.php" class="auth-brand">IMS <strong>Nepal</strong></a>
+        <button type="button" class="auth-theme-toggle" data-theme-toggle
+                aria-label="Switch color theme" aria-pressed="false">
+            <span class="auth-theme-icon auth-theme-sun" aria-hidden="true">☼</span>
+            <span class="auth-theme-icon auth-theme-moon" aria-hidden="true">◐</span>
+            <span class="sr-only" data-theme-label>Theme</span>
+        </button>
+    </div>
     <main class="auth-main">
 <div class="lc<?php echo $mode === 'forgot' ? ' lc-compact' : ''; ?>">
     <h1 class="auth-page-title"><?php echo htmlspecialchars($pageTitle); ?></h1>
@@ -76,7 +85,7 @@ $pageTitle =
         $errorMessage
     ): ?>
 
-        <div class="msg me">
+        <div class="msg me" role="alert">
 
             <?php
             echo htmlspecialchars(
@@ -95,7 +104,7 @@ $pageTitle =
         $successMessage
     ): ?>
 
-        <div class="msg ms">
+        <div class="msg ms" role="status">
 
             <?php
             echo htmlspecialchars(
@@ -119,6 +128,7 @@ $pageTitle =
         method="POST"
         autocomplete="off"
     >
+        <?php echo csrfField(); ?>
         <?php if (
             $mode === 'register'
         ): ?>
@@ -128,7 +138,7 @@ $pageTitle =
 
             <div class="fg">
 
-                <label>
+                <label for="auth-username">
 
                     Username
 
@@ -139,6 +149,7 @@ $pageTitle =
                 </label>
                 <input
                     type="text"
+                    id="auth-username"
                     name="username"
                     required
                     maxlength="15"
@@ -152,11 +163,12 @@ $pageTitle =
             </div>
             <div class="fg">
 
-                <label>
+                <label for="auth-email">
                     Email
                 </label>
                 <input
                     type="email"
+                    id="auth-email"
                     name="email"
                     value="<?php
                     echo htmlspecialchars(
@@ -168,7 +180,7 @@ $pageTitle =
             </div>
             <div class="fg">
 
-                <label>
+                <label for="password-register">
 
                     Password
 
@@ -185,6 +197,8 @@ $pageTitle =
                         name="password"
                         required
                     >
+                    <button class="password-toggle" type="button" data-password-toggle
+                            aria-controls="password-register" aria-label="Show password">Show</button>
 
                 </div>
                 <small class="ph">
@@ -198,7 +212,7 @@ $pageTitle =
             </div>
             <div class="fg">
 
-                <label>
+                <label for="confirm-register">
 
                     Confirm Password
 
@@ -215,6 +229,8 @@ $pageTitle =
                         name="confirm_password"
                         required
                     >
+                    <button class="password-toggle" type="button" data-password-toggle
+                            aria-controls="confirm-register" aria-label="Show confirm password">Show</button>
 
                 </div>
 
@@ -230,7 +246,7 @@ $pageTitle =
 
             <div class="fg">
 
-                <label>
+                <label for="auth-username">
 
                     Username
 
@@ -241,6 +257,7 @@ $pageTitle =
                 </label>
                 <input
                     type="text"
+                    id="auth-username"
                     name="username"
                     required
                     maxlength="15"
@@ -255,7 +272,7 @@ $pageTitle =
             </div>
             <div class="fg">
 
-                <label>
+                <label for="auth-email">
 
                     Email for OTP
 
@@ -266,6 +283,7 @@ $pageTitle =
                 </label>
                 <input
                     type="email"
+                    id="auth-email"
                     name="email"
                     required
                     autocomplete="email"
@@ -288,7 +306,7 @@ $pageTitle =
 
             <div class="fg">
 
-                <label>
+                <label for="auth-otp">
 
                     OTP Code
 
@@ -299,6 +317,7 @@ $pageTitle =
                 </label>
                 <input
                     type="text"
+                    id="auth-otp"
                     name="otp"
                     required
                     maxlength="6"
@@ -336,7 +355,7 @@ $pageTitle =
 
             <div class="fg">
 
-                <label>
+                <label for="password-reset">
 
                     New Password
 
@@ -353,6 +372,8 @@ $pageTitle =
                         name="new_password"
                         required
                     >
+                    <button class="password-toggle" type="button" data-password-toggle
+                            aria-controls="password-reset" aria-label="Show new password">Show</button>
 
                 </div>
                 <small class="ph">
@@ -366,7 +387,7 @@ $pageTitle =
             </div>
             <div class="fg">
 
-                <label>
+                <label for="confirm-reset">
 
                     Confirm Password
 
@@ -383,6 +404,8 @@ $pageTitle =
                         name="confirm_password"
                         required
                     >
+                    <button class="password-toggle" type="button" data-password-toggle
+                            aria-controls="confirm-reset" aria-label="Show confirm password">Show</button>
 
                 </div>
 
@@ -394,7 +417,7 @@ $pageTitle =
 
             <div class="fg">
 
-                <label>
+                <label for="auth-username">
 
                     Username
 
@@ -405,6 +428,7 @@ $pageTitle =
                 </label>
                 <input
                     type="text"
+                    id="auth-username"
                     name="username"
                     required
                     autocomplete="username"
@@ -418,7 +442,7 @@ $pageTitle =
             </div>
             <div class="fg">
 
-                <label>
+                <label for="password-login">
 
                     Password
 
@@ -436,6 +460,8 @@ $pageTitle =
                         required
                         autocomplete="current-password"
                     >
+                    <button class="password-toggle" type="button" data-password-toggle
+                            aria-controls="password-login" aria-label="Show password">Show</button>
 
                 </div>
 
@@ -450,6 +476,7 @@ $pageTitle =
                 <button
                     type="submit"
                     class="bs"
+                    data-submit-button
                 >
                     Log In
                 </button>
@@ -473,6 +500,7 @@ $pageTitle =
                 <button
                     type="submit"
                     class="bs"
+                    data-submit-button
                 >
                     Create Account
                 </button>
@@ -489,6 +517,7 @@ $pageTitle =
                 <button
                     type="submit"
                     class="bs"
+                    data-submit-button
                 >
                     Send OTP
                 </button>
@@ -505,6 +534,7 @@ $pageTitle =
                 <button
                     type="submit"
                     class="bs"
+                    data-submit-button
                 >
                     Verify OTP
                 </button>
@@ -521,6 +551,7 @@ $pageTitle =
                 <button
                     type="submit"
                     class="bs"
+                    data-submit-button
                 >
                     Reset Password
                 </button>

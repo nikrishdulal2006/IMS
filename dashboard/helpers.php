@@ -62,11 +62,24 @@ function renumberStaff(PDO $pdo): void {
     }
 }
 
-function loadLists($pdo) {
+function loadLists(PDO $pdo, string $view): array
+{
+    $productListViews = ['add', 'sale_add', 'sales', 'report'];
+
+    $products = in_array($view, $productListViews, true)
+        ? $pdo->query('SELECT * FROM products ORDER BY name, id')->fetchAll(PDO::FETCH_ASSOC)
+        : [];
+    $notifications = $view === 'notifications'
+        ? $pdo->query('SELECT * FROM notifications ORDER BY created_at DESC, id DESC')->fetchAll(PDO::FETCH_ASSOC)
+        : [];
+    $staffUsers = $view === 'staff'
+        ? $pdo->query("SELECT id, staff_number, username, created_at FROM users WHERE role='staff' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC)
+        : [];
+
     return [
-        $pdo->query("SELECT * FROM products ORDER BY id")->fetchAll(PDO::FETCH_ASSOC),
-        $pdo->query("SELECT * FROM sales ORDER BY sale_date DESC, created_at DESC")->fetchAll(PDO::FETCH_ASSOC),
-        $pdo->query("SELECT * FROM notifications ORDER BY created_at DESC")->fetchAll(PDO::FETCH_ASSOC),
-        $pdo->query("SELECT id, staff_number, username, created_at FROM users WHERE role='staff' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC),
+        $products,
+        [],
+        $notifications,
+        $staffUsers,
     ];
 }

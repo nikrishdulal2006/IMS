@@ -7,11 +7,54 @@ function readJsonData(id) {
 }
 
 function initializeDeleteConfirmations() {
+    const dialog = document.getElementById('app-confirm-dialog');
+    const message = dialog?.querySelector('[data-confirm-message]');
+
     document.addEventListener('submit', event => {
         const form = event.target.closest('form[data-confirm]');
-        if (form && !window.confirm(form.dataset.confirm)) {
-            event.preventDefault();
+        if (!form) return;
+
+        if (form.dataset.confirmed === 'true') {
+            delete form.dataset.confirmed;
+            return;
         }
+
+        if (!dialog || typeof dialog.showModal !== 'function' || !message) {
+            if (!window.confirm(form.dataset.confirm)) event.preventDefault();
+            return;
+        }
+
+        event.preventDefault();
+        message.textContent = form.dataset.confirm;
+        dialog.returnValue = '';
+        dialog.addEventListener('close', () => {
+            if (dialog.returnValue !== 'confirm') return;
+            form.dataset.confirmed = 'true';
+            if (typeof form.requestSubmit === 'function') {
+                form.requestSubmit();
+            } else {
+                form.submit();
+            }
+        }, { once: true });
+        dialog.showModal();
+    });
+}
+
+function initializePrintActions() {
+    document.querySelectorAll('[data-print]').forEach(button => {
+        button.addEventListener('click', () => window.print());
+    });
+}
+
+function initializeToastMessages() {
+    document.querySelectorAll('[data-toast]').forEach(toast => {
+        const dismiss = () => {
+            toast.classList.add('toast-leaving');
+            window.setTimeout(() => toast.remove(), 180);
+        };
+        const button = toast.querySelector('[data-toast-dismiss]');
+        if (button) button.addEventListener('click', dismiss);
+        window.setTimeout(dismiss, 8000);
     });
 }
 
@@ -244,6 +287,8 @@ function initializeSaleForm() {
 }
 
 initializeDeleteConfirmations();
+initializePrintActions();
+initializeToastMessages();
 initializePasswordToggles();
 initializeProductSuggestions();
 initializeSaleForm();

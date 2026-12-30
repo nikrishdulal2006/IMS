@@ -12,6 +12,10 @@ $reportFrom = $reportFrom ?? '';
 $reportTo = $reportTo ?? '';
 $reportProductId = $reportProductId ?? '';
 $reportCategory = $reportCategory ?? '';
+$salesPage = $salesPage ?? 1;
+$salesPageSize = $salesPageSize ?? 20;
+$salesTotalRows = $salesTotalRows ?? count($filteredSales);
+$salesTotalPages = $salesTotalPages ?? 1;
 ?>
 
 <div class="sales-report-page">
@@ -69,6 +73,16 @@ $reportCategory = $reportCategory ?? '';
 <div class="table-wrap sales-report-table">
     <div class="sales-report-heading">
         <h2>Sales transactions</h2>
+        <div class="toolbar-right no-print">
+            <span class="table-result-count"><?php echo number_format($salesTotalRows); ?> transactions</span>
+            <?php
+            $exportQuery = $_GET;
+            unset($exportQuery['sales_page']);
+            $exportQuery['export'] = 'csv';
+            ?>
+            <a class="btn btn-secondary btn-sm" href="dashboard.php?<?php echo htmlspecialchars(http_build_query($exportQuery), ENT_QUOTES, 'UTF-8'); ?>">Export CSV</a>
+            <button class="btn btn-secondary btn-sm" type="button" data-print>Print</button>
+        </div>
     </div>
     <?php if (empty($filteredSales)): ?>
         <div class="empty-state">
@@ -116,3 +130,20 @@ $reportCategory = $reportCategory ?? '';
     <?php endif; ?>
 </div>
 </div>
+
+<?php if ($salesTotalPages > 1): ?>
+    <?php
+    $salesPageQuery = $_GET;
+    unset($salesPageQuery['sales_page']);
+    $salesPageUrl = 'dashboard.php?' . http_build_query($salesPageQuery);
+    ?>
+    <nav class="pagination" aria-label="Sales pages">
+        <?php if ($salesPage > 1): ?>
+            <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($salesPageUrl . '&sales_page=' . ($salesPage - 1), ENT_QUOTES, 'UTF-8'); ?>">Previous</a>
+        <?php endif; ?>
+        <span>Page <?php echo $salesPage; ?> of <?php echo $salesTotalPages; ?></span>
+        <?php if ($salesPage < $salesTotalPages): ?>
+            <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($salesPageUrl . '&sales_page=' . ($salesPage + 1), ENT_QUOTES, 'UTF-8'); ?>">Next</a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>

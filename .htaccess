@@ -1,0 +1,4 @@
+Options -Indexes
+ErrorDocument 403 /IMS/errors/403.php
+ErrorDocument 404 /IMS/errors/404.php
+ErrorDocument 500 /IMS/errors/500.php
