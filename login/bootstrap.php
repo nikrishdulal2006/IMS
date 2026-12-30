@@ -8,7 +8,9 @@ defined('LOGIN_CONTROLLER') || exit;
 
 
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require_once __DIR__ . '/../includes/Mailer.php';
 require_once __DIR__ . '/../includes/functions.php';
@@ -18,7 +20,6 @@ $successMessage = '';
 
 $allowedModes = [
     'login',
-    'register',
     'forgot'
 ];
 
@@ -73,25 +74,8 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-
-    die(
-        '<div style="
-            text-align:center;
-            padding:3rem;
-            color:#fca5a5;
-            font-family:sans-serif;
-            background:#0f172a;
-        ">
-            <h2>Database Error</h2>
-            <p>' .
-            htmlspecialchars(
-                $e->getMessage()
-            ) .
-            '</p>
-            <p>
-                Make sure MySQL is running and
-                the IMS database exists.
-            </p>
-        </div>'
-    );
+    error_log('IMS sign-in database connection failed: ' . $e->getMessage());
+    http_response_code(500);
+    require __DIR__ . '/../errors/500.php';
+    exit;
 }

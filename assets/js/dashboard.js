@@ -58,6 +58,78 @@ function initializeToastMessages() {
     });
 }
 
+function initializeNavigation() {
+    const app = document.querySelector('.app');
+    const sidebar = document.querySelector('.sidebar');
+    const toggles = Array.from(document.querySelectorAll('[data-sidebar-toggle]'));
+    if (!app || !sidebar || toggles.length === 0) return;
+
+    const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+
+    let collapsedPreference = false;
+    try {
+        collapsedPreference = localStorage.getItem('ims-sidebar-collapsed') === 'true';
+    } catch (error) {
+        // Navigation remains usable when local storage is unavailable.
+    }
+    app.classList.toggle('sidebar-collapsed', collapsedPreference && !isMobile());
+
+    function syncToggleState() {
+        const expanded = isMobile()
+            ? document.body.classList.contains('sidebar-open')
+            : !app.classList.contains('sidebar-collapsed');
+        toggles.forEach(toggle => {
+            toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+            toggle.setAttribute('aria-label', expanded ? 'Collapse navigation' : 'Expand navigation');
+        });
+    }
+
+    function closeMobileNavigation() {
+        document.body.classList.remove('sidebar-open');
+        syncToggleState();
+    }
+
+    toggles.forEach(toggle => {
+        toggle.addEventListener('click', () => {
+            if (isMobile()) {
+                document.body.classList.toggle('sidebar-open');
+            } else {
+                app.classList.toggle('sidebar-collapsed');
+                collapsedPreference = app.classList.contains('sidebar-collapsed');
+                try {
+                    localStorage.setItem('ims-sidebar-collapsed', String(collapsedPreference));
+                } catch (error) {
+                    // The current page still reflects the requested sidebar state.
+                }
+            }
+            syncToggleState();
+        });
+    });
+
+    document.addEventListener('click', event => {
+        if (isMobile() && document.body.classList.contains('sidebar-open')
+            && !sidebar.contains(event.target)
+            && !toggles.some(toggle => toggle.contains(event.target))) {
+            closeMobileNavigation();
+        }
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && document.body.classList.contains('sidebar-open')) {
+            closeMobileNavigation();
+        }
+    });
+    window.addEventListener('resize', () => {
+        if (isMobile()) {
+            app.classList.remove('sidebar-collapsed');
+        } else {
+            document.body.classList.remove('sidebar-open');
+            app.classList.toggle('sidebar-collapsed', collapsedPreference);
+        }
+        syncToggleState();
+    });
+    syncToggleState();
+}
+
 function initializePasswordToggles() {
     document.querySelectorAll('.pw-toggle').forEach(button => {
         button.addEventListener('click', () => {
@@ -248,23 +320,32 @@ function initializeSaleForm() {
         if (!event.target.closest('.customer-select-wrap')) closeCustomerList();
     });
 
-    function formatCurrency(amount) {
-        return 'Rs.' + amount.toFixed(2);
+    function toCents(value) {
+        const parts = String(value).trim().split('.');
+        if (!/^\d+$/.test(parts[0]) || (parts[1] && !/^\d{1,2}$/.test(parts[1]))) return 0;
+        return (Number(parts[0]) * 100) + Number((parts[1] || '').padEnd(2, '0'));
+    }
+
+    function formatCurrency(cents) {
+        const whole = Math.floor(cents / 100).toLocaleString('en-IN');
+        const fraction = String(cents % 100).padStart(2, '0');
+        return 'Rs. ' + whole + '.' + fraction;
     }
 
     function updateSalePreview() {
-        const unitPrice = Number.parseFloat(unitPriceInput.value) || 0;
+        const unitPriceCents = toCents(unitPriceInput.value);
         const quantity = Number.parseInt(quantityInput.value, 10) || 0;
-        if (unitPrice <= 0 || quantity <= 0) {
+        if (unitPriceCents <= 0 || quantity <= 0) {
             preview.style.display = 'none';
             return;
         }
 
-        const subtotal = unitPrice * quantity;
-        const tax = subtotal * 0.13;
-        document.getElementById('prev-sub').textContent = formatCurrency(subtotal);
-        document.getElementById('prev-tax').textContent = formatCurrency(tax);
-        document.getElementById('prev-total').textContent = formatCurrency(subtotal + tax);
+        const subtotalCents = unitPriceCents * quantity;
+        const vatPercent = Number.parseInt(preview.dataset.vatPercent, 10) || 0;
+        const taxCents = Math.floor((subtotalCents * vatPercent + 50) / 100);
+        document.getElementById('prev-sub').textContent = formatCurrency(subtotalCents);
+        document.getElementById('prev-tax').textContent = formatCurrency(taxCents);
+        document.getElementById('prev-total').textContent = formatCurrency(subtotalCents + taxCents);
         preview.style.display = 'flex';
     }
 
@@ -289,6 +370,7 @@ function initializeSaleForm() {
 initializeDeleteConfirmations();
 initializePrintActions();
 initializeToastMessages();
+initializeNavigation();
 initializePasswordToggles();
 initializeProductSuggestions();
 initializeSaleForm();

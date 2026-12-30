@@ -1,117 +1,70 @@
 # IMS Nepal
 
-A PHP/MySQL inventory and sales application with separate administrator and staff access.
-
----
-
-## At a Glance
-
-| Area | Capability |
-|------|------------|
-| **Inventory** | Search, filter, sort, and page through products; review stock adjustments, movement history, and low-stock alerts |
-| **Sales** | Record sales, deduct stock, generate bills and printable receipts, and export filtered transactions |
-| **Reporting** | Period-based dashboard, filtered sales, and summaries by product, staff member, and day |
-| **Accounts** | Admin-managed staff, self-registration, email-based password recovery |
-| **Experience** | Responsive administrator/staff workspaces, persistent light/dark theme, CSRF-protected forms |
-
-**Business rules:** VAT is 13%; low stock is 10 units or fewer; each sale records one product and a unique bill number.
-
----
+IMS Nepal is a PHP and MySQL inventory and sales application for small and medium-sized businesses. It has separate administrator and staff workspaces and is intended to run locally through XAMPP or WAMP.
 
 ## Requirements
 
-- PHP 7.4+ with PDO MySQL
-- MySQL or MariaDB with InnoDB
-- Apache or another PHP-capable web server
-- Optional: PHP sendmail-compatible relay for password recovery
+- PHP 7.4 or newer with PDO MySQL
+- MySQL or MariaDB using InnoDB
+- Apache with `.htaccess` overrides enabled
+- A configured mail relay for email password recovery
 
-*No Composer or frontend package-manager dependencies.*
+The project uses server-rendered PHP, HTML, CSS, and vanilla JavaScript. No Composer or npm dependencies are required.
 
----
+## Run locally
 
-## Run Locally (WAMP or XAMPP)
+1. Place the project in the Apache document root, such as `C:\xampp\htdocs\IMS` or `D:\wamp64\www\IMS`.
+2. Start Apache and MySQL/MariaDB.
+3. Configure the connection in `config/connector.php`.
+4. Ensure the `ims` database and an administrator account have already been created. Normal page requests do not create or reset the database.
+5. Open the project root (for example, `http://localhost/IMS/`) to go directly to sign-in. Successful sign-ins go to the dashboard for the account's role.
 
-1. Place the project in the web server's document root (for example, `C:\xampp\htdocs\IMS` for XAMPP or `D:\wamp64\www\IMS` for a standard WAMP install).
-2. Start Apache and MySQL/MariaDB from the server control panel.
-3. Configure the database connection in `config/connector.php`.
-4. Ensure the `ims` database is already initialized with the project schema and an administrator account.
-5. Open [http://localhost/IMS/](http://localhost/IMS/) for the landing page, or [http://localhost/IMS/signin.php](http://localhost/IMS/signin.php) to sign in.
+## Accounts
 
-*The default connection settings target database `ims` on `localhost:3306`, user `root`, with an empty password. The application does not create or reset the database or administrator account.*
-*Normal page requests do not run schema migrations. Review and back up the database before applying any SQL migration manually.*
+- Administrators create, update, and remove staff accounts from Staff management.
+- Public account registration is disabled.
+- Password recovery remains available from the sign-in page and requires the account email and a working PHP sendmail-compatible relay.
+- Keep database credentials and mail relay settings private; use a dedicated database account outside a local development machine.
 
----
+## Existing business rules
 
-## Configuration
+- VAT is 13% of the line subtotal, rounded to the nearest paisa.
+- A sale contains one product and receives a unique bill number.
+- Stock is rechecked and deducted in a database transaction when a sale is recorded.
+- Low stock is 10 units or fewer.
+- Sales retain product and price snapshots; stock movements record inventory changes.
 
-| Setting | Location | Notes |
-|---------|----------|-------|
-| Database connection | `config/connector.php` | Use a dedicated database account outside local development. |
-| Password-reset email | PHP `sendmail_path`, `includes/Mailer.php` | Configure a sendmail-compatible relay and sender details. Email is optional. |
-| Theme | Browser local storage | Each browser can remember its light/dark preference. |
-| Apache errors | `.htaccess` | Custom 403/404/500 pages assume the app is mounted at `/IMS`; update `ErrorDocument` paths if the URL prefix changes. |
-
----
-
-## Database
-
-| Table | Data |
-|-------|------|
-| `users` | Credentials, roles, staff accounts |
-| `products` | Product details, price, quantity |
-| `movements` | Stock-in, stock-out, sale, adjustment history |
-| `sales` | Bill, product snapshot, quantity, totals, customer, staff |
-| `notifications` | Stock and catalog alerts |
-| `otps` | Hashed, expiring password-reset codes |
-
-The SQL files are provided for database administration:
-- `sql/01_schema.sql` defines the tables
-- `sql/02_foreign_keys.sql` defines their relationships
-- `sql/03_migrations.sql` contains upgrade statements (requires review against the current database before use)
-
-*The application does not run these scripts automatically.*
-
----
-
-## Project Structure
+## Project structure
 
 ```text
-config/           Database connection
-assets/           Application JavaScript
-css/              Application and login stylesheets
-dashboard/        Administrator dashboard and actions
-includes/         Authentication, mail, shared helpers, invoices
-landing/          Public home, About, Contact, styles, and images
-login/            Login, registration, password recovery
-sql/              Schema, foreign keys, migrations
-staff/            Staff dashboard and views
-views/            Shared administrator views
-dashboard.php     Administrator entry point
-staff_dashboard.php
-index.php         Root landing-page entry point
-signin.php        Authentication entry point
-landing/index.php Public product landing page
+assets/             Local JavaScript
+config/             PDO database connection
+css/                Shared design tokens, application, login, and error styles
+dashboard/          Administrator routing, queries, and actions
+errors/             Application error pages
+includes/           Authentication, shared helpers, icons, and invoices
+login/              Sign-in and password-recovery handlers and views
+sql/                Database schema, relationships, and manual migrations
+staff/              Staff workspace views and navigation
+views/              Administrator and shared inventory, sales, and reporting views
+dashboard.php       Administrator entry point
+Staff_dashboard.php Staff entry point
+signin.php          Sign-in, logout, and password recovery
+index.php           Root redirect to sign-in
 ```
 
-*Landing-page images are stored locally in `landing/assets/`; the pages do not fetch images from remote hosts at runtime. The warehouse image is also used by the login page.*
+## Database safety
 
----
+The SQL files under `sql/` are for database administration only:
 
-## Known Limitations
+- `01_schema.sql` defines the tables.
+- `02_foreign_keys.sql` defines table relationships.
+- `03_migrations.sql` contains upgrade statements.
 
-- Each sale contains one product.
-- Newly self-registered accounts use the staff role.
-- Email recovery depends on server mail configuration.
-- No automated test suite or build command is configured. For a basic syntax check, run `php -l` on the changed PHP files; use a read-only database connection to verify local schema compatibility.
+The application does not run schema scripts or migrations automatically. Review and back up the target database before applying a migration. Do not run installer utilities against a database containing business data without first reviewing their effects.
 
----
+## Validation and limitations
 
-## Troubleshooting
+There is no automated test suite. PHP syntax can be checked with `php -l` on changed PHP files; JavaScript syntax can be checked with `node --check` on changed scripts. Test administrator and staff workflows with non-production accounts before using the system for live records.
 
-| Symptom | Check |
-|---------|-------|
-| Database connection fails | MySQL status and matching credentials in `config/connector.php`. |
-| Reset email is missing | PHP `sendmail_path`, relay/SMTP settings, sender settings, and PHP error log. |
-| Product deletion is blocked | Sales and movement records reference the product; retain it to preserve history. |
-
----
+Email recovery depends on the local mail relay. Each sale contains one product. The administrator manages staff accounts and product catalog changes; staff can review inventory and record sales.

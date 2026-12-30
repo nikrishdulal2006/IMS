@@ -1,11 +1,4 @@
-<section class="overview-heading">
-    <div>
-        <p class="overview-kicker">Month to date</p>
-        <h2>Your work at a glance</h2>
-    </div>
-</section>
-
-<section class="stats" aria-label="Personal sales and inventory metrics">
+<section class="stats staff-stats" aria-label="Personal sales and inventory metrics">
     <article class="stat-card">
         <div class="stat-label">My sales this month</div>
         <div class="stat-value">Rs. <?php echo number_format((float)$staffMonthSummary['revenue'], 2); ?></div>
@@ -23,11 +16,6 @@
         <div class="stat-label">Low-stock items</div>
         <div class="stat-value"><?php echo number_format((int)$staffInventorySummary['low_stock']); ?></div>
         <div class="stat-footnote">At or below <?php echo LOW_STOCK_THRESHOLD; ?> units</div>
-    </article>
-    <article class="stat-card">
-        <div class="stat-label">Quick action</div>
-        <div class="stat-value"><a class="btn btn-primary" href="Staff_dashboard.php?view=sale_add">Record a sale</a></div>
-        <div class="stat-footnote">Stock and bill totals update when saved</div>
     </article>
 </section>
 
@@ -48,13 +36,13 @@
         <?php else: ?>
             <div class="table-wrap">
                 <table class="data-table">
-                    <thead><tr><th>Bill</th><th>Product</th><th>Total</th><th>Date</th></tr></thead>
+                    <thead><tr><th>Bill</th><th>Product</th><th class="numeric">Total</th><th>Date</th></tr></thead>
                     <tbody>
                     <?php foreach ($staffRecentSales as $sale): ?>
                         <tr>
                             <td><code><?php echo htmlspecialchars($sale['bill_no'], ENT_QUOTES, 'UTF-8'); ?></code></td>
                             <td><?php echo htmlspecialchars($sale['product_name'], ENT_QUOTES, 'UTF-8'); ?></td>
-                            <td>Rs. <?php echo number_format((float)$sale['total'], 2); ?></td>
+                            <td class="numeric">Rs. <?php echo number_format((float)$sale['total'], 2); ?></td>
                             <td><?php echo htmlspecialchars($sale['sale_date'], ENT_QUOTES, 'UTF-8'); ?></td>
                         </tr>
                     <?php endforeach; ?>

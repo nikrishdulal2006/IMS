@@ -79,6 +79,11 @@ if (in_array($view, ['sales', 'report'], true) && ($_GET['export'] ?? '') === 'c
 require_once __DIR__ . '/dashboard/stats.php';
 
 $customers = $view === 'sale_add' ? getCustomers($pdo) : [];
+$saleFormToken = $view === 'sale_add' ? saleFormToken() : '';
+if (isset($_SESSION['ims_flash_success'])) {
+    $successMessage = (string)$_SESSION['ims_flash_success'];
+    unset($_SESSION['ims_flash_success']);
+}
 
 require_once __DIR__ . '/includes/header.php';
 require_once __DIR__ . '/views/messages.php';
@@ -94,6 +99,7 @@ $viewMap = [
     'notifications' => 'views/alerts.php',
     'staff'         => 'staff/views/staff.php',
     'inventory'     => 'views/inventory.php',
+    'movements'     => 'views/movements.php',
 ];
 
 if (isset($viewMap[$view])) {

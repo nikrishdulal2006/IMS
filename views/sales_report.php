@@ -94,9 +94,9 @@ $salesTotalPages = $salesTotalPages ?? 1;
                 <tr>
                     <th>Bill #</th>
                     <th>Product</th>
-                    <th>Qty</th>
-                    <th>Unit Price</th>
-                    <th>Total</th>
+                    <th class="numeric">Qty</th>
+                    <th class="numeric">Unit Price</th>
+                    <th class="numeric">Total</th>
                     <th>Customer</th>
                     <th>Recorded By</th>
                     <th>Date</th>
@@ -113,9 +113,9 @@ $salesTotalPages = $salesTotalPages ?? 1;
                             <span class="sales-product-code">ID: <?php echo htmlspecialchars($s['product_id']); ?></span>
                         <?php endif; ?>
                     </td>
-                    <td><?php echo (int)$s['quantity']; ?></td>
-                    <td>Rs.<?php echo number_format((float)$s['unit_price'], 2); ?></td>
-                    <td>Rs.<?php echo number_format((float)$s['total'], 2); ?></td>
+                    <td class="numeric"><?php echo (int)$s['quantity']; ?></td>
+                    <td class="numeric">Rs. <?php echo number_format((float)$s['unit_price'], 2); ?></td>
+                    <td class="numeric">Rs. <?php echo number_format((float)$s['total'], 2); ?></td>
                     <td><?php echo htmlspecialchars($s['customer_name']); ?></td>
                     <td><?php echo htmlspecialchars($s['staff_name'] ?? 'Admin'); ?></td>
                     <td><?php echo htmlspecialchars($s['sale_date']); ?></td>
