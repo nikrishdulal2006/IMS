@@ -14,31 +14,33 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
-    <link rel="stylesheet" href="css/tokens.css?v=3">
-    <link rel="stylesheet" href="css/login.css?v=33">
+    <link rel="stylesheet" href="css/tokens.css?v=5">
+    <link rel="stylesheet" href="css/login.css?v=35">
     <script src="assets/js/auth.js?v=2" defer></script>
 </head>
 <body class="auth-page">
-    <button class="auth-theme-toggle" type="button" data-theme-toggle
-            aria-label="Switch color theme" aria-pressed="false">
-        <svg class="auth-theme-icon auth-theme-sun" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4"></circle>
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
-        </svg>
-        <svg class="auth-theme-icon auth-theme-moon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path>
-        </svg>
-        <span class="sr-only" data-theme-label>Theme</span>
-    </button>
+    <header class="auth-header">
+        <a class="auth-brand" href="index.php" aria-label="IMS Nepal sign in">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z"></path>
+                <path d="m3.5 7 8.5 4 8.5-4M12 11v10"></path>
+            </svg>
+            <span>IMS Nepal</span>
+        </a>
+        <button class="auth-theme-toggle" type="button" data-theme-toggle
+                aria-label="Switch color theme" aria-pressed="false">
+            <svg class="auth-theme-icon auth-theme-sun" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path>
+            </svg>
+            <svg class="auth-theme-icon auth-theme-moon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path>
+            </svg>
+            <span class="sr-only" data-theme-label>Theme</span>
+        </button>
+    </header>
     <main class="auth-main">
         <section class="auth-panel" aria-labelledby="auth-title">
-            <a class="auth-brand" href="index.php" aria-label="IMS Nepal sign in">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="m3.5 7 8.5-4 8.5 4v10L12 21l-8.5-4V7Z"></path>
-                    <path d="m3.5 7 8.5 4 8.5-4M12 11v10"></path>
-                </svg>
-                <span>IMS <strong>Nepal</strong></span>
-            </a>
             <h1 id="auth-title"><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
             <?php if ($errorMessage !== ''): ?>
                 <div class="auth-message auth-message-error" role="alert">
@@ -62,7 +64,10 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
                                value="<?php echo htmlspecialchars(is_scalar($_POST['username'] ?? '') ? (string)($_POST['username'] ?? '') : '', ENT_QUOTES, 'UTF-8'); ?>">
                     </div>
                     <div class="auth-field">
-                        <label for="password-login">Password</label>
+                        <div class="auth-field-heading">
+                            <label for="password-login">Password</label>
+                            <a class="auth-recovery-link" href="signin.php?action=forgot">Forgot password?</a>
+                        </div>
                         <div class="auth-password-field">
                             <input type="password" id="password-login" name="password" required
                                    autocomplete="current-password">
@@ -71,7 +76,6 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
                         </div>
                     </div>
                     <button class="auth-submit" type="submit" data-submit-button>Sign in</button>
-                    <a class="auth-recovery-link" href="signin.php?action=forgot">Forgot password?</a>
                 <?php elseif ($resetStage === 'email'): ?>
                     <p class="auth-help">Enter your username and account email to receive a reset code.</p>
                     <div class="auth-field">

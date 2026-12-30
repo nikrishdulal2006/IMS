@@ -9,66 +9,38 @@ $chartHeight = 160;
 $chartStep = $chartWidth / $chartCount;
 $barWidth = min(22, max(4, $chartStep * 0.62));
 ?>
-<section class="dashboard-hero" aria-labelledby="dashboard-hero-title">
-    <div class="hero-copy">
-        <span class="hero-eyebrow"><i></i> STORE PULSE <b>•</b> <?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></span>
-        <h2 id="dashboard-hero-title">Run your stock room with confidence.</h2>
-        <p>See what needs attention, record sales in seconds, and keep every shelf ready for the next customer.</p>
-        <div class="hero-actions">
-            <a class="btn btn-primary" href="dashboard.php?view=sale_add"><?php echo uiIcon('plus'); ?> Record a sale</a>
-            <a class="btn btn-hero-secondary" href="dashboard.php?view=add"><?php echo uiIcon('box'); ?> Add product</a>
-        </div>
-    </div>
-    <div class="hero-art" aria-hidden="true">
-        <span class="hero-orbit hero-orbit-one"></span>
-        <span class="hero-orbit hero-orbit-two"></span>
-        <span class="hero-box hero-box-back"><i></i></span>
-        <span class="hero-box hero-box-front"><i></i></span>
-        <span class="hero-art-badge"><strong><?php echo number_format($totalProducts); ?></strong><small>products tracked</small></span>
-    </div>
-</section>
-
 <section class="stats" aria-label="Business metrics">
-    <article class="stat-card stat-products">
-        <div class="stat-top"><span class="stat-icon"><?php echo uiIcon('box'); ?></span><span class="stat-status">Live</span></div>
+    <article class="stat-card">
         <div class="stat-label">Total products</div>
         <div class="stat-value"><?php echo number_format($totalProducts); ?></div>
-        <div class="stat-footnote"><?php echo number_format($totalStock); ?> units on your shelves</div>
+        <div class="stat-footnote"><?php echo number_format($totalStock); ?> units in stock</div>
     </article>
-    <article class="stat-card stat-value-card">
-        <div class="stat-top"><span class="stat-icon stat-icon-warm"><?php echo uiIcon('wallet'); ?></span><span class="stat-status">Stock value</span></div>
+    <article class="stat-card">
         <div class="stat-label">Inventory value</div>
         <div class="stat-value">Rs. <?php echo number_format($totalValue, 2); ?></div>
-        <div class="stat-footnote">At today’s catalogue prices</div>
+        <div class="stat-footnote">Current price times quantity</div>
     </article>
-    <article class="stat-card stat-sales">
-        <div class="stat-top"><span class="stat-icon stat-icon-blue"><?php echo uiIcon('trend'); ?></span><span class="stat-status"><?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></span></div>
-        <div class="stat-label">Sales revenue · <?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></div>
+    <article class="stat-card">
+        <div class="stat-label">Sales, <?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></div>
         <div class="stat-value">Rs. <?php echo number_format((float)$periodSales['revenue'], 2); ?></div>
-        <div class="stat-footnote"><?php echo number_format((int)$periodSales['transactions']); ?> bills</div>
+        <div class="stat-footnote"><?php echo number_format((int)$periodSales['transactions']); ?> bills, <?php echo number_format((int)$periodSales['units']); ?> units sold</div>
     </article>
-    <article class="stat-card stat-low-stock">
-        <div class="stat-top"><span class="stat-icon stat-icon-alert"><?php echo uiIcon('warning'); ?></span><span class="stat-status stat-status-alert">Action needed</span></div>
+    <article class="stat-card">
         <div class="stat-label">Low stock</div>
         <div class="stat-value"><?php echo number_format($lowStockCount); ?></div>
-        <div class="stat-footnote"><?php echo LOW_STOCK_THRESHOLD; ?> units or fewer</div>
+        <div class="stat-footnote"><a href="dashboard.php?view=list&amp;stock=low">View products at or below <?php echo LOW_STOCK_THRESHOLD; ?> units</a></div>
     </article>
 </section>
 
 <section class="overview-grid">
     <article class="overview-panel">
         <div class="overview-panel-heading">
-            <div>
-                <span class="panel-eyebrow">REVENUE PULSE</span>
-                <h2>Sales trend</h2>
-            </div>
+            <h2>Sales trend</h2>
             <span class="panel-period"><?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></span>
         </div>
         <?php if ((int)$periodSales['transactions'] === 0): ?>
             <div class="empty-state">
-                <span class="empty-state-icon"><?php echo uiIcon('trend'); ?></span>
                 <p>No sales in this period.</p>
-                <small>Record your first sale to bring this chart to life.</small>
                 <a class="btn btn-primary" href="dashboard.php?view=sale_add">Record a sale</a>
             </div>
         <?php else: ?>
@@ -108,14 +80,11 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
 
     <article class="overview-panel">
         <div class="overview-panel-heading">
-            <div>
-                <span class="panel-eyebrow panel-eyebrow-warm">SHELF HEALTH</span>
-                <h2>Low-stock products</h2>
-            </div>
-            <a class="btn btn-ghost btn-sm" href="dashboard.php?view=list&amp;stock=low">View all <?php echo uiIcon('chevron'); ?></a>
+            <h2>Low-stock products</h2>
+            <a class="btn btn-ghost btn-sm" href="dashboard.php?view=list&amp;stock=low">View all</a>
         </div>
         <?php if (!$lowStockProducts): ?>
-            <div class="empty-state compact-empty"><span class="empty-state-icon empty-state-icon-success"><?php echo uiIcon('check'); ?></span><p>Every shelf is looking healthy.</p><small>No products need restocking right now.</small></div>
+            <div class="empty-state"><p>No products need restocking.</p></div>
         <?php else: ?>
             <ul class="overview-list">
                 <?php foreach ($lowStockProducts as $product): ?>
@@ -133,11 +102,6 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
-        <div class="quick-actions-heading"><span>Fast moves</span><small>Common tasks</small></div>
-        <div class="quick-actions">
-            <a class="quick-action" href="dashboard.php?view=add"><span class="quick-action-icon"><?php echo uiIcon('plus'); ?></span><span><strong>Add product</strong><small>Grow your catalogue</small></span><?php echo uiIcon('chevron', 'quick-action-arrow'); ?></a>
-            <a class="quick-action" href="dashboard.php?view=movements"><span class="quick-action-icon quick-action-icon-warm"><?php echo uiIcon('movement'); ?></span><span><strong>Stock movement</strong><small>Track an adjustment</small></span><?php echo uiIcon('chevron', 'quick-action-arrow'); ?></a>
-        </div>
     </article>
 </section>
 

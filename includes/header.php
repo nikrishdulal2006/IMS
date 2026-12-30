@@ -11,20 +11,6 @@ $view = $view ?? 'list';
 $unreadNotifications = $unreadNotifications ?? 0;
 $username = (string)($_SESSION['username'] ?? 'Administrator');
 $initial = strtoupper(substr($username, 0, 1));
-$pageDescriptions = [
-    'overview' => 'A clear pulse on your products, sales, and shelves.',
-    'list' => 'Keep your catalogue accurate and easy to find.',
-    'add' => 'Add a new item to your store catalogue.',
-    'edit' => 'Update product details without losing its history.',
-    'sales' => 'Review bills and understand what is moving.',
-    'sale_add' => 'Create a clean bill and keep stock in sync.',
-    'inventory' => 'See the complete story behind a product.',
-    'movements' => 'Trace every stock-in, stock-out, and adjustment.',
-    'report' => 'Turn your sales data into practical decisions.',
-    'notifications' => 'Stay ahead of restocking and store alerts.',
-    'staff' => 'Manage the people who keep your store moving.',
-];
-$pageDescription = $pageDescriptions[$view] ?? 'Your simple inventory workspace for Nepal.';
 
 $navigationGroups = [
     'Workspace' => [
@@ -53,17 +39,18 @@ $navigationGroups = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
-    <link rel="stylesheet" href="css/tokens.css?v=3">
-    <link rel="stylesheet" href="css/app.css?v=22">
-    <script src="assets/js/dashboard.js?v=10" defer></script>
+    <link rel="stylesheet" href="css/tokens.css?v=5">
+    <link rel="stylesheet" href="css/app.css?v=23">
+    <link rel="stylesheet" href="css/workspace.css?v=2">
+    <script src="assets/js/dashboard.js?v=11" defer></script>
 </head>
 <body>
 <div class="app">
-    <aside class="sidebar">
+    <aside class="sidebar" aria-label="Application sidebar">
         <div class="sidebar-brand">
             <a href="dashboard.php?view=overview" class="brand brand-link">
-                <span class="brand-mark"><span>I</span><i></i></span>
-                <span class="brand-copy"><strong>IMS Nepal</strong><small>Inventory workspace</small></span>
+                <span class="brand-mark"><?php echo uiIcon('box'); ?></span>
+                <span class="brand-copy"><strong>IMS Nepal</strong></span>
             </a>
             <button type="button" class="sidebar-toggle" data-sidebar-toggle
                 aria-label="Collapse navigation" aria-expanded="true" aria-controls="primary-navigation">
@@ -72,35 +59,40 @@ $navigationGroups = [
         </div>
         <nav class="nav" id="primary-navigation" aria-label="Main navigation">
             <?php foreach ($navigationGroups as $group => $items): ?>
-                <p class="nav-section-label"><?php echo htmlspecialchars($group, ENT_QUOTES, 'UTF-8'); ?></p>
-                <?php foreach ($items as $item): ?>
-                    <a href="<?php echo $item['href']; ?>"
-                       class="nav-link<?php echo $item['active'] ? ' active' : ''; ?>"
-                       title="<?php echo htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?>"
-                       <?php echo $item['active'] ? 'aria-current="page"' : ''; ?>>
-                        <?php echo uiIcon($item['icon']); ?>
-                        <span class="nav-label"><?php echo htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?></span>
-                        <?php if ($item['label'] === 'Notifications' && $unreadNotifications > 0): ?>
-                            <span class="nav-badge"><?php echo (int)$unreadNotifications; ?></span>
-                        <?php endif; ?>
-                    </a>
-                <?php endforeach; ?>
+                <div class="nav-group">
+                    <?php if ($group !== 'Workspace'): ?>
+                        <p class="nav-section-label"><?php echo htmlspecialchars($group, ENT_QUOTES, 'UTF-8'); ?></p>
+                    <?php endif; ?>
+                    <?php foreach ($items as $item): ?>
+                        <a href="<?php echo $item['href']; ?>"
+                           class="nav-link<?php echo $item['active'] ? ' active' : ''; ?>"
+                           title="<?php echo htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?>"
+                           aria-label="<?php echo htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?>"
+                           <?php echo $item['active'] ? 'aria-current="page"' : ''; ?>>
+                            <span class="nav-icon"><?php echo uiIcon($item['icon']); ?></span>
+                            <span class="nav-label"><?php echo htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8'); ?></span>
+                            <?php if ($item['label'] === 'Low stock' && $lowStockCount > 0): ?>
+                                <span class="nav-badge"><?php echo (int)$lowStockCount; ?></span>
+                            <?php elseif ($item['label'] === 'Notifications' && $unreadNotifications > 0): ?>
+                                <span class="nav-badge"><?php echo (int)$unreadNotifications; ?></span>
+                            <?php endif; ?>
+                        </a>
+                    <?php endforeach; ?>
+                </div>
             <?php endforeach; ?>
         </nav>
         <div class="sidebar-footer">
-            <div class="sidebar-tip">
-                <span class="sidebar-tip-icon"><?php echo uiIcon('spark'); ?></span>
-                <span><strong>Small tip</strong><small>Restock before items reach <?php echo LOW_STOCK_THRESHOLD; ?> units.</small></span>
-            </div>
-            <form method="POST" action="signin.php?action=logout">
-                <?php echo csrfField(); ?>
-                <button type="submit" class="nav-link logout">
-                <?php echo uiIcon('logout'); ?><span class="nav-label">Sign out</span>
-                </button>
-            </form>
-            <div class="sidebar-profile">
-                <span class="profile-avatar"><?php echo htmlspecialchars($initial, ENT_QUOTES, 'UTF-8'); ?></span>
-                <span class="profile-copy"><strong><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></strong><small>Administrator</small></span>
+            <div class="sidebar-account">
+                <div class="sidebar-profile">
+                    <span class="profile-avatar"><?php echo htmlspecialchars($initial, ENT_QUOTES, 'UTF-8'); ?></span>
+                    <span class="profile-copy"><strong><?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?></strong><small>Administrator</small></span>
+                </div>
+                <form method="POST" action="signin.php?action=logout">
+                    <?php echo csrfField(); ?>
+                    <button type="submit" class="nav-link logout" aria-label="Sign out" title="Sign out">
+                        <?php echo uiIcon('logout'); ?><span class="nav-label">Sign out</span>
+                    </button>
+                </form>
             </div>
         </div>
     </aside>
@@ -113,9 +105,7 @@ $navigationGroups = [
                 <?php echo uiIcon('menu'); ?>
                 </button>
                 <div class="page-heading-copy">
-                    <div class="page-kicker"><span></span> IMS NEPAL <b>•</b> INVENTORY WORKSPACE</div>
                     <h1><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
-                    <p class="page-subtitle"><?php echo htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             </div>
             <div class="topbar-actions">

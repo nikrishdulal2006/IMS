@@ -75,12 +75,16 @@ function initializeNavigation() {
     app.classList.toggle('sidebar-collapsed', collapsedPreference && !isMobile());
 
     function syncToggleState() {
-        const expanded = isMobile()
+        const mobile = isMobile();
+        const expanded = mobile
             ? document.body.classList.contains('sidebar-open')
             : !app.classList.contains('sidebar-collapsed');
+        sidebar.inert = mobile && !expanded;
         toggles.forEach(toggle => {
             toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-            toggle.setAttribute('aria-label', expanded ? 'Collapse navigation' : 'Expand navigation');
+            toggle.setAttribute('aria-label', mobile
+                ? (expanded ? 'Close navigation' : 'Open navigation')
+                : (expanded ? 'Collapse navigation' : 'Expand navigation'));
         });
     }
 

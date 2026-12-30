@@ -42,7 +42,7 @@ if ($view === 'list') {
     }
 
     if ($stockFilter === 'low') {
-        $productConditions[] = 'quantity BETWEEN 1 AND ' . LOW_STOCK_THRESHOLD;
+        $productConditions[] = 'quantity <= ' . LOW_STOCK_THRESHOLD;
     } elseif ($stockFilter === 'out') {
         $productConditions[] = 'quantity = 0';
     } elseif ($stockFilter === 'available') {
