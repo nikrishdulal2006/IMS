@@ -15,6 +15,31 @@ function requireAuth(): void
     }
 }
 
+function redirectAuthenticatedUser(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    if (($_SESSION['authenticated'] ?? false) !== true) {
+        return;
+    }
+
+    if (($_SESSION['role'] ?? '') === 'admin') {
+        header('Location: dashboard.php', true, 303);
+        exit;
+    }
+
+    if (($_SESSION['role'] ?? '') === 'staff') {
+        header('Location: Staff_dashboard.php', true, 303);
+        exit;
+    }
+
+    http_response_code(403);
+    require __DIR__ . '/../errors/403.php';
+    exit;
+}
+
 function requireRole(string $role): void
 {
     requireAuth();

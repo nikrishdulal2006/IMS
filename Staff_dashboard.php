@@ -94,31 +94,29 @@ if (
         http_response_code(403);
         exit('Invalid CSRF token. Request rejected.');
     }
-    $result = recordSaleFromPost($pdo);
-
-    if ($result['ok']) {
-        $successMessage = $result['message'];
-        $view = 'sales';
+    if (!consumeSaleFormToken($_POST['sale_form_token'] ?? null)) {
+        $errorMessage = 'This sale form has already been submitted or expired. Review the sale and try again.';
+        $view = 'sale_add';
     } else {
+        $result = recordSaleFromPost($pdo);
+        if ($result['ok']) {
+            $_SESSION['ims_flash_success'] = $result['message'];
+            header('Location: Staff_dashboard.php?view=sales&sales_page=1', true, 303);
+            exit;
+        }
         $errorMessage = $result['message'];
         $view = 'sale_add';
-    }
-
-    if ($view === 'sales') {
-        $salesStatement = $pdo->prepare(
-            'SELECT * FROM sales
-             WHERE staff_name = ?
-             ORDER BY sale_date DESC, created_at DESC, id DESC
-             LIMIT ' . $staffSalesPageSize . ' OFFSET ' . (($staffSalesPage - 1) * $staffSalesPageSize)
-        );
-        $salesStatement->execute([$staffName]);
-        $sales = $salesStatement->fetchAll(PDO::FETCH_ASSOC);
     }
 }
 
 $customers = $view === 'sale_add'
     ? getCustomers($pdo)
     : [];
+$saleFormToken = $view === 'sale_add' ? saleFormToken() : '';
+if (isset($_SESSION['ims_flash_success'])) {
+    $successMessage = (string)$_SESSION['ims_flash_success'];
+    unset($_SESSION['ims_flash_success']);
+}
 
 if ($view === 'overview') {
     $monthStart = (new DateTimeImmutable('first day of this month'))->format('Y-m-d');
@@ -158,15 +156,7 @@ $pageTitles = [
     'sales' => 'My Sales',
 ];
 
-$pageSubtitles = [
-    'overview' => 'Your sales performance and current inventory availability.',
-    'list' => 'Check available stock before recording a sale.',
-    'sale_add' => 'Stock and totals update the moment you save.',
-    'sales' => 'Every sale you recorded, with PDF receipts.',
-];
-
 $dashboardScript = 'Staff_dashboard.php';
-$pageSub = $pageSubtitles;
 $pageTitle = $pageTitles[$view];
 
 require_once __DIR__ . '/staff/includes/staff_header.php';

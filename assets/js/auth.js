@@ -14,8 +14,8 @@
   });
 
   document.querySelectorAll('form').forEach((form) => {
-    const password = form.querySelector('#password-register, #password-reset');
-    const confirmation = form.querySelector('#confirm-register, #confirm-reset');
+    const password = form.querySelector('#password-reset');
+    const confirmation = form.querySelector('#confirm-reset');
 
     const validatePasswords = () => {
       if (password instanceof HTMLInputElement) {

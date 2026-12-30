@@ -31,6 +31,8 @@ foreach ($customers ?? [] as $customer) {
     <?php else: ?>
         <form method="POST" action="<?php echo htmlspecialchars($dashboardScript); ?>?view=sale_add">
             <input type="hidden" name="action" value="sale">
+            <input type="hidden" name="sale_form_token"
+                   value="<?php echo htmlspecialchars($saleFormToken ?? '', ENT_QUOTES, 'UTF-8'); ?>">
             <?php echo csrfField(); ?>
 
             <div class="form-grid">
@@ -103,6 +105,7 @@ foreach ($customers ?? [] as $customer) {
             <!-- Live VAT preview -->
             <div id="tax-preview"
                  class="sale-tax-preview"
+                 data-vat-percent="<?php echo (int)round(TAX_RATE * 100); ?>"
                  style="display:none;">
                 <span>Subtotal: <strong id="prev-sub">Rs.0.00</strong></span>
                 &nbsp;|&nbsp;

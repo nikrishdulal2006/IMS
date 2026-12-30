@@ -21,13 +21,13 @@ if (!defined('DASHBOARD_CONTROLLER')) {
     exit('Direct access not allowed.');
 }
 
-function productNumberError(string $price, string $quantity): ?string
+function productNumberError(string $price, ?string $quantity = null): ?string
 {
-    if (!is_numeric($price) || (float)$price < 0) {
-        return 'Price must be a valid non-negative number.';
+    if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $price)) {
+        return 'Price must be a non-negative amount with up to 2 decimal places.';
     }
-    if (!preg_match('/^[1-9]\d*$/', $quantity)) {
-        return 'Quantity must be a whole number greater than 0.';
+    if ($quantity !== null && !preg_match('/^\d+$/', $quantity)) {
+        return 'Quantity must be a whole number of 0 or more.';
     }
 
     return null;
@@ -49,52 +49,47 @@ if ($action === 'add') {
         $view = 'add';
     } else {
         $q = (int)$qty;
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT * FROM products WHERE product_id = ? FOR UPDATE');
+            $stmt->execute([$productId]);
+            $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        $stmt = $pdo->prepare("SELECT * FROM products WHERE product_id=?");
-        $stmt->execute([$productId]);
-        $existing = $stmt->fetch();
+            if ($existing) {
+                $oldQty = (int)$existing['quantity'];
+                $newQty = $oldQty + $q;
+                $c = $cat !== '' ? $cat : $existing['category'];
+                $pdo->prepare('UPDATE products SET quantity = quantity + ?, category = ?, price = ? WHERE id = ?')
+                    ->execute([$q, $c, round((float)$price, 2), $existing['id']]);
+                if ($q > 0) {
+                    logMovement($pdo, $productId, 'in', $q, $newQty, 'Stock in via Add Product');
+                }
+                checkStockNotification($pdo, array_merge($existing, ['quantity' => $newQty]), $oldQty, $newQty);
+                $successMessage = "'{$existing['name']}' already exists: added {$q} units. New quantity: {$newQty}.";
+            } else {
+                $c = $cat !== '' ? $cat : 'General';
+                $pdo->prepare('INSERT INTO products (name, product_id, category, price, quantity, description) VALUES (?, ?, ?, ?, ?, ?)')
+                    ->execute([$name, $productId, $c, round((float)$price, 2), $q, $desc]);
 
-        if ($existing) {
-            // Product-ID already exists → treat as Stock In: add the quantity and update price/category
-            $newQty = (int)$existing['quantity'] + $q;
-            $c = $cat !== '' ? $cat : $existing['category'];
-            $pdo->prepare("UPDATE products SET quantity=?, category=?, price=? WHERE id=?")
-                ->execute([$newQty, $c, round((float)$price, 2), $existing['id']]);
-
-            logMovement($pdo, $productId, 'in', $q, $newQty, 'Stock in via Add Product');
-
-            $np = getProduct($pdo, (int)$existing['id']);
-            if ($newQty > 0 && $newQty <= LOW_STOCK_THRESHOLD) {
-                checkStockNotification($pdo, $np, LOW_STOCK_THRESHOLD + 1, $newQty);
-            } elseif ($newQty === 0) {
-                checkStockNotification($pdo, $np, 1, 0);
+                if ($q > 0) {
+                    logMovement($pdo, $productId, 'in', $q, $q, 'Initial stock');
+                }
+                $newProduct = [
+                    'name' => $name,
+                    'product_id' => $productId,
+                    'quantity' => $q,
+                ];
+                checkStockNotification($pdo, $newProduct, LOW_STOCK_THRESHOLD + 1, $q);
+                checkProductCountNotification($pdo, (int)$pdo->query('SELECT COUNT(*) FROM products')->fetchColumn());
+                $successMessage = 'Product added successfully.';
             }
-
-            $successMessage = "'{$existing['name']}' already exists: added {$q} units. New quantity: {$newQty}.";
+            $pdo->commit();
             $view = 'list';
-        } else {
-            $c = $cat !== '' ? $cat : 'General';
-
-            $pdo->prepare("INSERT INTO products (name, product_id, category, price, quantity, description) VALUES (?, ?, ?, ?, ?, ?)")
-                ->execute([$name, $productId, $c, round((float)$price, 2), $q, $desc]);
-
-            $newId = (int)$pdo->lastInsertId();
-            if ($q > 0) {
-                logMovement($pdo, $productId, 'in', $q, $q, 'Initial stock');
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
             }
-
-            $np = getProduct($pdo, $newId);
-            if ($q > 0 && $q <= LOW_STOCK_THRESHOLD) {
-                checkStockNotification($pdo, $np, LOW_STOCK_THRESHOLD + 1, $q);
-            } elseif ($q === 0) {
-                checkStockNotification($pdo, $np, 1, 0);
-            }
-
-            $count = (int)$pdo->query("SELECT COUNT(*) FROM products")->fetchColumn();
-            checkProductCountNotification($pdo, $count);
-
-            $successMessage = 'Product added successfully.';
-            $view = 'list';
+            throw $e;
         }
     }
 }
@@ -105,7 +100,6 @@ if ($action === 'update') {
     $productId = trim($_POST['product_id'] ?? '');
     $cat = trim($_POST['category'] ?? '');
     $price = trim($_POST['price'] ?? '');
-    $qty = trim($_POST['quantity'] ?? '');
     $desc = trim($_POST['description'] ?? '');
 
     $editProduct = getProduct($pdo, $id);
@@ -113,16 +107,13 @@ if ($action === 'update') {
     if (!$editProduct) {
         $errorMessage = 'Product not found.';
         $view = 'list';
-    } elseif ($price === '' || $qty === '') {
-        $errorMessage = 'Price and quantity are required.';
+    } elseif ($price === '') {
+        $errorMessage = 'Price is required.';
         $view = 'edit';
-    } elseif (($numberError = productNumberError($price, $qty)) !== null) {
+    } elseif (($numberError = productNumberError($price)) !== null) {
         $errorMessage = $numberError;
         $view = 'edit';
     } else {
-        $oldQty = (int)$editProduct['quantity'];
-        $newQty = (int)$qty;
-
         /* Identity fields (name, product_id, category) are locked in Modify Product:
            ignore the posted values and always keep the stored ones. */
         $name = $editProduct['name'];
@@ -130,15 +121,8 @@ if ($action === 'update') {
         $cat  = $editProduct['category'];
         $c = $cat !== '' ? $cat : 'General';
 
-        $pdo->prepare("UPDATE products SET name=?, product_id=?, category=?, price=?, quantity=?, description=? WHERE id=?")
-            ->execute([$name, $productId, $c, round((float)$price, 2), $newQty, $desc, $id]);
-
-        if ($newQty !== $oldQty) {
-            $diff = $newQty - $oldQty;
-            $note = 'Manual adjust (' . ($diff > 0 ? '+' : '-') . abs($diff) . ')';
-            logMovement($pdo, $editProduct['product_id'], 'adjust', abs($diff), $newQty, $note);
-            checkStockNotification($pdo, getProduct($pdo, $id), $oldQty, $newQty);
-        }
+        $pdo->prepare("UPDATE products SET name=?, product_id=?, category=?, price=?, description=? WHERE id=?")
+            ->execute([$name, $productId, $c, round((float)$price, 2), $desc, $id]);
 
         $successMessage = 'Product updated successfully.';
         $view = 'list';
@@ -150,52 +134,110 @@ if ($action === 'stock_in' || $action === 'stock_out') {
     $id = (int)($_POST['id'] ?? 0);
     $amt = trim($_POST['amount'] ?? '');
     $ret = $_POST['return_view'] ?? 'list';
-    $product = getProduct($pdo, $id);
-
-    if (!$product) {
-        $errorMessage = 'Product not found.';
-        $view = 'list';
-    } elseif (!preg_match('/^\d+$/', $amt) || (int)$amt < 1) {
+    if (!preg_match('/^\d+$/', $amt) || (int)$amt < 1) {
         $errorMessage = 'Enter a valid amount (minimum 1).';
         $view = $ret === 'inventory' ? 'inventory' : 'list';
-        $detailProduct = $view === 'inventory' ? $product : null;
-    } elseif ($action === 'stock_out' && (int)$amt > (int)$product['quantity']) {
-        $errorMessage = 'Not enough stock. Available: ' . $product['quantity'] . '.';
-        $view = $ret === 'inventory' ? 'inventory' : 'list';
-        $detailProduct = $view === 'inventory' ? $product : null;
+        $detailProduct = $view === 'inventory' ? getProduct($pdo, $id) : null;
     } else {
-        $a = (int)$amt;
-        $old = (int)$product['quantity'];
-        $new = $action === 'stock_in' ? $old + $a : $old - $a;
-        $op = $action === 'stock_in' ? '+' : '-';
+        $amount = (int)$amt;
+        $view = $ret === 'inventory' ? 'inventory' : 'list';
+        $pdo->beginTransaction();
+        try {
+            $productStatement = $pdo->prepare('SELECT * FROM products WHERE id = ? FOR UPDATE');
+            $productStatement->execute([$id]);
+            $product = $productStatement->fetch(PDO::FETCH_ASSOC);
+            if (!$product) {
+                throw new DomainException('Product not found.');
+            }
 
-        $pdo->prepare("UPDATE products SET quantity=quantity{$op}? WHERE id=?")->execute([$a, $id]);
-        logMovement($pdo, $product['product_id'], $action === 'stock_in' ? 'in' : 'out', $a, $new, $action === 'stock_in' ? 'Stock input' : 'Stock output');
+            $oldQuantity = (int)$product['quantity'];
+            if ($action === 'stock_out' && $amount > $oldQuantity) {
+                throw new DomainException('Not enough stock. Available: ' . $oldQuantity . '.');
+            }
+            $stockUpdate = $action === 'stock_in'
+                ? $pdo->prepare('UPDATE products SET quantity = quantity + ? WHERE id = ?')
+                : $pdo->prepare('UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?');
+            $stockUpdate->execute($action === 'stock_in'
+                ? [$amount, $id]
+                : [$amount, $id, $amount]);
+            if ($stockUpdate->rowCount() !== 1) {
+                throw new DomainException('Stock changed while saving. Review the quantity and try again.');
+            }
 
-        $updated = getProduct($pdo, $id);
-        if ($action === 'stock_out') {
-            checkStockNotification($pdo, $updated, $old, $new);
+            $newQuantity = $action === 'stock_in'
+                ? $oldQuantity + $amount
+                : $oldQuantity - $amount;
+            logMovement(
+                $pdo,
+                (string)$product['product_id'],
+                $action === 'stock_in' ? 'in' : 'out',
+                $amount,
+                $newQuantity,
+                $action === 'stock_in' ? 'Stock input' : 'Stock output'
+            );
+            $updated = array_merge($product, ['quantity' => $newQuantity]);
+            if ($action === 'stock_out') {
+                checkStockNotification($pdo, $updated, $oldQuantity, $newQuantity);
+            }
+            $pdo->commit();
+        } catch (DomainException $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            $errorMessage = $e->getMessage();
+            $detailProduct = $view === 'inventory' ? getProduct($pdo, $id) : null;
+            $product = $detailProduct;
+            if ($view === 'inventory' && !$detailProduct) {
+                $view = 'list';
+            }
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
         }
 
-        $successMessage = 'Stock ' . ($action === 'stock_in' ? 'added: +' : 'removed: -') . $a . ' ' . ($action === 'stock_in' ? 'to' : 'from') . ' "' . $product['name'] . '".';
-
-        if ($ret === 'inventory') {
-            $view = 'inventory';
-            $detailProduct = $updated;
-        } else {
-            $view = 'list';
+        if ($errorMessage === '') {
+            $successMessage = 'Stock ' . ($action === 'stock_in' ? 'added: +' : 'removed: -') . $amount . ' ' . ($action === 'stock_in' ? 'to' : 'from') . ' "' . $product['name'] . '".';
+            $detailProduct = $view === 'inventory' ? $updated : null;
         }
     }
 }
 
 if ($action === 'delete') {
     $id = (int)($_POST['id'] ?? 0);
-    $row = getProduct($pdo, $id);
-    if (!$row) {
-        $errorMessage = 'Product not found.';
-    } else {
-        $pdo->prepare("DELETE FROM products WHERE id=?")->execute([$id]);
+    $pdo->beginTransaction();
+    try {
+        $productStatement = $pdo->prepare('SELECT * FROM products WHERE id = ? FOR UPDATE');
+        $productStatement->execute([$id]);
+        $row = $productStatement->fetch(PDO::FETCH_ASSOC);
+        if (!$row) {
+            throw new DomainException('Product not found.');
+        }
+
+        $historyStatement = $pdo->prepare(
+            'SELECT
+                (SELECT COUNT(*) FROM sales WHERE product_id = ?) +
+                (SELECT COUNT(*) FROM movements WHERE product_id = ?)'
+        );
+        $historyStatement->execute([$row['product_id'], $row['product_id']]);
+        if ((int)$historyStatement->fetchColumn() > 0) {
+            throw new DomainException('This product has sales or stock history and cannot be deleted.');
+        }
+
+        $pdo->prepare('DELETE FROM products WHERE id = ?')->execute([$id]);
+        $pdo->commit();
         $successMessage = 'Product "' . $row['name'] . '" deleted.';
+    } catch (DomainException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        $errorMessage = $e->getMessage();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
     }
     $view = 'list';
 }

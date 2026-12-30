@@ -19,25 +19,6 @@ $stockFilter = $stockFilter ?? 'all';
 
 ?>
 
-<div class="stats">
-    <div class="stat-card">
-        <div class="stat-label">Total Products</div>
-        <div class="stat-value"><?php echo $totalProducts; ?></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Total Stock</div>
-        <div class="stat-value"><?php echo $totalStock; ?></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Inventory Value</div>
-        <div class="stat-value">Rs.<?php echo number_format($totalValue, 2); ?></div>
-    </div>
-    <div class="stat-card">
-        <div class="stat-label">Low Stock (≤<?php echo LOW_STOCK_THRESHOLD; ?>)</div>
-        <div class="stat-value"><?php echo $lowStockCount; ?></div>
-    </div>
-</div>
-
 <div class="toolbar">
     <form class="search-form" method="GET" action="dashboard.php">
         <input type="hidden" name="view" value="list">
@@ -115,29 +96,30 @@ $stockFilter = $stockFilter ?? 'all';
             </nav>
         <?php endif; ?>
     <?php else: ?>
-        <table class="data-table">
+        <table class="data-table products-table" aria-label="Products">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th class="product-row-id">ID</th>
                     <th>Name</th>
-                    <th>Product-ID</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Stock</th>
-                    <th>Total</th>
-                    <th>Actions</th>
+                    <th class="product-code-col">Product-ID</th>
+                    <th class="product-category-col">Category</th>
+                    <th class="numeric product-price-col">Price</th>
+                    <th class="numeric product-stock-col">Stock</th>
+                    <th class="numeric product-total-col">Total</th>
+                    <th class="product-actions-col">Actions</th>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($filtered as $p): ?>
                 <tr>
-                    <td><?php echo (int)$p['id']; ?></td>
+                    <td class="product-row-id"><?php echo (int)$p['id']; ?></td>
 
-                    <td>
+                    <td class="product-mobile-name">
                         <a class="link-name"
                            href="dashboard.php?view=inventory&id=<?php echo (int)$p['id']; ?>">
                             <?php echo htmlspecialchars($p['name']); ?>
                         </a>
+                        <small class="product-list-code"><?php echo htmlspecialchars($p['product_id']); ?></small>
                         <?php if (!empty($p['description'])): ?>
                             <div class="cell-desc">
                                 <?php echo htmlspecialchars(shortText($p['description'])); ?>
@@ -145,14 +127,15 @@ $stockFilter = $stockFilter ?? 'all';
                         <?php endif; ?>
                     </td>
 
-                    <td><code><?php echo htmlspecialchars($p['product_id']); ?></code></td>
+                    <td class="product-code-col"><code><?php echo htmlspecialchars($p['product_id']); ?></code></td>
 
-                    <td>
+                    <td class="product-category-col">
                         <span class="badge"><?php echo htmlspecialchars($p['category']); ?></span>
                     </td>
 
-                    <td>Rs.<?php echo number_format((float)$p['price'], 2); ?></td>
-                    <td>
+                    <td class="numeric product-price-col"><span class="product-mobile-label" aria-hidden="true">Price </span>Rs. <?php echo number_format((float)$p['price'], 2); ?></td>
+                    <td class="numeric product-stock-col">
+                        <span class="product-mobile-label" aria-hidden="true">Stock </span>
                         <span class="stock
                             <?php echo (int)$p['quantity'] === 0
                                 ? 'stock-zero'
@@ -162,9 +145,9 @@ $stockFilter = $stockFilter ?? 'all';
                         </span>
                     </td>
 
-                    <td>Rs.<?php echo number_format((float)$p['price'] * (int)$p['quantity'], 2); ?></td>
+                    <td class="numeric product-total-col">Rs. <?php echo number_format((float)$p['price'] * (int)$p['quantity'], 2); ?></td>
 
-                    <td class="row-actions">
+                    <td class="row-actions product-actions-col">
                         <a href="dashboard.php?view=inventory&id=<?php echo (int)$p['id']; ?>"
                            class="btn btn-sm btn-info">Details</a>
                         <a href="dashboard.php?view=edit&id=<?php echo (int)$p['id']; ?>"

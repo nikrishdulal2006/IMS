@@ -212,3 +212,50 @@ if ($view === 'inventory' && $detailProduct) {
     $statement->execute([$productCode]);
     $partSales = $statement->fetchAll(PDO::FETCH_ASSOC);
 }
+
+$movementSearch = isset($_GET['q']) && is_scalar($_GET['q'])
+    ? substr(trim((string)$_GET['q']), 0, 100)
+    : '';
+$movementType = isset($_GET['type']) && is_scalar($_GET['type'])
+    ? (string)$_GET['type']
+    : 'all';
+if (!in_array($movementType, ['all', 'in', 'out', 'sale', 'adjust'], true)) {
+    $movementType = 'all';
+}
+$movementPage = max(1, (int)($_GET['movement_page'] ?? 1));
+$movementPageSize = 20;
+$movementTotalRows = 0;
+$movementTotalPages = 1;
+$movements = [];
+
+if ($view === 'movements') {
+    $movementConditions = [];
+    $movementParams = [];
+    if ($movementSearch !== '') {
+        $movementConditions[] = "CONCAT_WS(' ', p.name, m.product_id, m.note, m.type) LIKE ?";
+        $movementParams[] = '%' . $movementSearch . '%';
+    }
+    if ($movementType !== 'all') {
+        $movementConditions[] = 'm.type = ?';
+        $movementParams[] = $movementType;
+    }
+    $movementWhere = $movementConditions ? ' WHERE ' . implode(' AND ', $movementConditions) : '';
+    $movementFromSql = ' FROM movements m LEFT JOIN products p ON p.product_id = m.product_id';
+
+    $movementCount = $pdo->prepare('SELECT COUNT(*)' . $movementFromSql . $movementWhere);
+    $movementCount->execute($movementParams);
+    $movementTotalRows = (int)$movementCount->fetchColumn();
+    $movementTotalPages = max(1, (int)ceil($movementTotalRows / $movementPageSize));
+    $movementPage = min($movementPage, $movementTotalPages);
+    $movementOffset = ($movementPage - 1) * $movementPageSize;
+
+    $movementStatement = $pdo->prepare(
+        'SELECT m.id, m.product_id, COALESCE(p.name, \'Product\') AS product_name,
+                m.type, m.amount, m.balance_after, m.note, m.created_at' .
+        $movementFromSql . $movementWhere .
+        ' ORDER BY m.created_at DESC, m.id DESC LIMIT ' . $movementPageSize .
+        ' OFFSET ' . $movementOffset
+    );
+    $movementStatement->execute($movementParams);
+    $movements = $movementStatement->fetchAll(PDO::FETCH_ASSOC);
+}

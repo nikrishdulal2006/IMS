@@ -32,7 +32,7 @@ if (empty($detailProduct)) {
     <div class="stat-card">
         <div class="stat-label">Price</div>
         <div class="stat-value">
-            Rs.<?php echo number_format((float)$detailProduct['price'], 2); ?>
+            Rs. <?php echo number_format((float)$detailProduct['price'], 2); ?>
         </div>
     </div>
     <div class="stat-card">
@@ -43,10 +43,28 @@ if (empty($detailProduct)) {
     </div>
 </div>
 
-<!-- Quick stock controls -->
 <div class="toolbar">
     <a href="dashboard.php?view=edit&id=<?php echo (int)$detailProduct['id']; ?>"
        class="btn btn-secondary">Edit Product</a>
+    <form class="stock-adjust-form" method="POST" action="dashboard.php?view=inventory&amp;id=<?php echo (int)$detailProduct['id']; ?>">
+        <input type="hidden" name="action" value="stock_in">
+        <input type="hidden" name="id" value="<?php echo (int)$detailProduct['id']; ?>">
+        <input type="hidden" name="return_view" value="inventory">
+        <?php echo csrfField(); ?>
+        <label class="sr-only" for="stock-in-amount">Quantity to add</label>
+        <input id="stock-in-amount" type="number" name="amount" min="1" step="1" required placeholder="Add quantity">
+        <button type="submit" class="btn btn-secondary">Stock in</button>
+    </form>
+    <form class="stock-adjust-form" method="POST" action="dashboard.php?view=inventory&amp;id=<?php echo (int)$detailProduct['id']; ?>"
+          data-confirm="Remove this quantity from available stock?">
+        <input type="hidden" name="action" value="stock_out">
+        <input type="hidden" name="id" value="<?php echo (int)$detailProduct['id']; ?>">
+        <input type="hidden" name="return_view" value="inventory">
+        <?php echo csrfField(); ?>
+        <label class="sr-only" for="stock-out-amount">Quantity to remove</label>
+        <input id="stock-out-amount" type="number" name="amount" min="1" step="1" required placeholder="Remove quantity">
+        <button type="submit" class="btn btn-secondary">Stock out</button>
+    </form>
 </div>
 
 <!-- Description -->
@@ -66,8 +84,8 @@ if (empty($detailProduct)) {
             <thead>
                 <tr>
                     <th>Type</th>
-                    <th>Amount</th>
-                    <th>Balance After</th>
+                    <th class="numeric">Amount</th>
+                    <th class="numeric">Balance After</th>
                     <th>Date</th>
                 </tr>
             </thead>
@@ -79,14 +97,16 @@ if (empty($detailProduct)) {
                             <?php echo htmlspecialchars($m['type']); ?>
                         </span>
                     </td>
-                    <td><?php echo (int)$m['amount']; ?></td>
-                    <td><?php echo (int)$m['balance_after']; ?></td>
+                    <td class="numeric"><?php echo (int)$m['amount']; ?></td>
+                    <td class="numeric"><?php echo (int)$m['balance_after']; ?></td>
                     <td><?php echo htmlspecialchars($m['created_at']); ?></td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
         </table>
     </div>
+<?php else: ?>
+    <div class="empty-state"><p>No stock movements recorded for this product.</p></div>
 <?php endif; ?>
 
 <!-- Sales history for this product -->
@@ -97,8 +117,8 @@ if (empty($detailProduct)) {
             <thead>
                 <tr>
                     <th>Bill #</th>
-                    <th>Qty</th>
-                    <th>Total (incl. VAT)</th>
+                    <th class="numeric">Qty</th>
+                    <th class="numeric">Total (incl. VAT)</th>
                     <th>Customer</th>
                     <th>Date</th>
                 </tr>
@@ -107,8 +127,8 @@ if (empty($detailProduct)) {
             <?php foreach ($partSales as $ps): ?>
                 <tr>
                     <td><code><?php echo htmlspecialchars($ps['bill_no']); ?></code></td>
-                    <td><?php echo (int)$ps['quantity']; ?></td>
-                    <td>Rs.<?php echo number_format((float)$ps['total'], 2); ?></td>
+                    <td class="numeric"><?php echo (int)$ps['quantity']; ?></td>
+                    <td class="numeric">Rs. <?php echo number_format((float)$ps['total'], 2); ?></td>
                     <td><?php echo htmlspecialchars($ps['customer_name']); ?></td>
                     <td><?php echo htmlspecialchars($ps['sale_date']); ?></td>
                 </tr>
