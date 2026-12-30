@@ -43,12 +43,13 @@ defined('LOGIN_CONTROLLER') || exit;
                     id,
                     username
                  FROM users
-                 WHERE username=?
+                 WHERE username=? AND email=?
                  LIMIT 1'
             );
 
             $stmt->execute([
-                $username
+                $username,
+                $email
             ]);
 
             $user =
@@ -58,7 +59,7 @@ defined('LOGIN_CONTROLLER') || exit;
             ) {
 
                 $errorMessage =
-                    'Username not found.';
+                    'Username or email did not match.';
 
             } else {
                 $otp =
@@ -104,7 +105,11 @@ defined('LOGIN_CONTROLLER') || exit;
                     $_SESSION[
                         'reset_username'
                     ] =
-                        $username;
+                        $user['username'];
+                    $_SESSION[
+                        'reset_user_id'
+                    ] =
+                        (int)$user['id'];
                     $_SESSION[
                         'reset_email'
                     ] =

@@ -10,6 +10,11 @@ defined('LOGIN_CONTROLLER') || exit;
                 'reset_username'
             ] ?? '';
 
+        $userId =
+            $_SESSION[
+                'reset_user_id'
+            ] ?? 0;
+
         $email =
             $_SESSION[
                 'reset_email'
@@ -21,6 +26,7 @@ defined('LOGIN_CONTROLLER') || exit;
             );
         if (
             $username === '' ||
+            (int)$userId < 1 ||
             $email === ''
         ) {
 
@@ -28,6 +34,21 @@ defined('LOGIN_CONTROLLER') || exit;
                 'Password reset session expired. Start again.';
             unset(
                 $_SESSION['reset_username'],
+                $_SESSION['reset_user_id'],
+                $_SESSION['reset_email'],
+                $_SESSION['reset_stage']
+            );
+            $resetStage =
+                'email';
+        } elseif (
+            ($_SESSION['reset_stage'] ?? '') !== 'otp'
+        ) {
+
+            $errorMessage =
+                'Password reset session expired. Start again.';
+            unset(
+                $_SESSION['reset_username'],
+                $_SESSION['reset_user_id'],
                 $_SESSION['reset_email'],
                 $_SESSION['reset_stage']
             );
@@ -75,6 +96,7 @@ defined('LOGIN_CONTROLLER') || exit;
                     'OTP expired. Request a new one.';
                 unset(
                     $_SESSION['reset_username'],
+                    $_SESSION['reset_user_id'],
                     $_SESSION['reset_email']
                 );
                 $_SESSION[

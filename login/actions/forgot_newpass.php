@@ -10,6 +10,11 @@ defined('LOGIN_CONTROLLER') || exit;
                 'reset_username'
             ] ?? '';
 
+        $userId =
+            $_SESSION[
+                'reset_user_id'
+            ] ?? 0;
+
         $email =
             $_SESSION[
                 'reset_email'
@@ -25,6 +30,7 @@ defined('LOGIN_CONTROLLER') || exit;
             ] ?? '';
         if (
             $username === '' ||
+            (int)$userId < 1 ||
             $email === ''
         ) {
 
@@ -32,6 +38,21 @@ defined('LOGIN_CONTROLLER') || exit;
                 'Password reset session expired. Start again.';
             unset(
                 $_SESSION['reset_username'],
+                $_SESSION['reset_user_id'],
+                $_SESSION['reset_email'],
+                $_SESSION['reset_stage']
+            );
+            $resetStage =
+                'email';
+        } elseif (
+            ($_SESSION['reset_stage'] ?? '') !== 'newpass'
+        ) {
+
+            $errorMessage =
+                'Verify your reset code before choosing a new password.';
+            unset(
+                $_SESSION['reset_username'],
+                $_SESSION['reset_user_id'],
                 $_SESSION['reset_email'],
                 $_SESSION['reset_stage']
             );
@@ -59,12 +80,14 @@ defined('LOGIN_CONTROLLER') || exit;
                 $pdo->prepare(
                     'SELECT id
                      FROM users
-                     WHERE username=?
+                     WHERE id=? AND username=? AND email=?
                      LIMIT 1'
                 );
 
             $stmt->execute([
-                $username
+                (int)$userId,
+                $username,
+                $email
             ]);
 
             $user =
@@ -86,22 +109,38 @@ defined('LOGIN_CONTROLLER') || exit;
                     $pdo->prepare(
                         'UPDATE users
                          SET password_hash=?
-                         WHERE username=?'
+                         WHERE id=? AND username=? AND email=?'
                     );
                 $stmt->execute([
                     $hash,
-                    $username
+                    (int)$userId,
+                    $username,
+                    $email
                 ]);
-                unset(
-                    $_SESSION['reset_username'],
-                    $_SESSION['reset_email'],
-                    $_SESSION['reset_stage']
-                );
-                $successMessage =
-                    'Password reset successfully! You can now log in.';
-                $mode =
-                    'login';
-                $resetStage =
-                    'email';
+                if ($stmt->rowCount() !== 1) {
+                    $errorMessage =
+                        'The account email changed. Start password reset again.';
+                    unset(
+                        $_SESSION['reset_username'],
+                        $_SESSION['reset_user_id'],
+                        $_SESSION['reset_email'],
+                        $_SESSION['reset_stage']
+                    );
+                    $resetStage =
+                        'email';
+                } else {
+                    unset(
+                        $_SESSION['reset_username'],
+                        $_SESSION['reset_user_id'],
+                        $_SESSION['reset_email'],
+                        $_SESSION['reset_stage']
+                    );
+                    $successMessage =
+                        'Password reset successfully! You can now log in.';
+                    $mode =
+                        'login';
+                    $resetStage =
+                        'email';
+                }
             }
         }

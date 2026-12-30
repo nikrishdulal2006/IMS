@@ -36,6 +36,7 @@ if (
 
     unset(
         $_SESSION['reset_username'],
+        $_SESSION['reset_user_id'],
         $_SESSION['reset_email'],
         $_SESSION['reset_stage']
     );
@@ -48,6 +49,7 @@ if (
 
     unset(
         $_SESSION['reset_username'],
+        $_SESSION['reset_user_id'],
         $_SESSION['reset_email'],
         $_SESSION['reset_stage']
     );
