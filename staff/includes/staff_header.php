@@ -20,7 +20,7 @@ $navigationGroups = [
     ],
     'Sales' => [
         ['label' => 'Record sale', 'view' => 'sale_add', 'href' => 'Staff_dashboard.php?view=sale_add', 'icon' => 'sales'],
-        ['label' => 'My sales', 'view' => 'sales', 'href' => 'Staff_dashboard.php?view=sales', 'icon' => 'reports'],
+        ['label' => 'My sales', 'view' => 'sales', 'href' => 'Staff_dashboard.php?view=sales', 'icon' => 'history'],
     ],
 ];
 ?>
@@ -32,7 +32,7 @@ $navigationGroups = [
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=2">
-    <link rel="stylesheet" href="css/app.css?v=15">
+    <link rel="stylesheet" href="css/app.css?v=21">
     <script src="assets/js/dashboard.js?v=10" defer></script>
 </head>
 <body>

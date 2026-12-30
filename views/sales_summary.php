@@ -25,10 +25,7 @@ $reportCategory = $reportCategory ?? '';
 ?>
 
 <div class="sales-summary-page">
-    <section class="sales-summary-filter sales-filter-toolbar" aria-labelledby="sales-summary-filter-title">
-        <div class="sales-summary-filter-heading">
-            <h2 id="sales-summary-filter-title">Filters</h2>
-        </div>
+    <section class="sales-summary-filter sales-filter-toolbar" aria-label="Report filters">
         <form class="search-form sales-filter-form sales-summary-filter-form" method="GET" action="dashboard.php">
             <input type="hidden" name="view" value="report">
 
@@ -75,12 +72,6 @@ $reportCategory = $reportCategory ?? '';
                 <?php if ($reportFrom !== '' || $reportTo !== '' || $reportProductId !== '' || $reportCategory !== ''): ?>
                     <a href="dashboard.php?view=report" class="btn btn-ghost">Clear</a>
                 <?php endif; ?>
-                <?php
-                $exportQuery = $_GET;
-                $exportQuery['view'] = 'report';
-                $exportQuery['export'] = 'csv';
-                ?>
-                <a class="btn btn-secondary" href="dashboard.php?<?php echo htmlspecialchars(http_build_query($exportQuery), ENT_QUOTES, 'UTF-8'); ?>">Export transactions</a>
                 <button class="btn btn-secondary no-print" type="button" data-print>Print</button>
             </div>
         </form>
@@ -90,7 +81,7 @@ $reportCategory = $reportCategory ?? '';
         <div class="stat-card sales-metric-units">
             <div class="sales-summary-metric-content">
                 <div class="stat-label">Units sold</div>
-                <div class="stat-value"><?php echo $salesUnits; ?></div>
+                <div class="stat-value"><?php echo number_format((int)$salesUnits); ?></div>
             </div>
         </div>
         <div class="stat-card sales-metric-revenue">
@@ -131,7 +122,7 @@ $reportCategory = $reportCategory ?? '';
                         <tr>
                             <td><?php echo htmlspecialchars($sp['name']); ?></td>
                             <td><?php echo htmlspecialchars($sp['product_id']); ?></td>
-                            <td class="numeric"><?php echo $sp['qty']; ?></td>
+                            <td class="numeric"><?php echo number_format((int)$sp['qty']); ?></td>
                             <td class="numeric">Rs. <?php echo number_format($sp['total'], 2); ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -155,7 +146,7 @@ $reportCategory = $reportCategory ?? '';
                     <?php foreach ($salesByDay as $day => $sd): ?>
                         <tr>
                             <td><?php echo htmlspecialchars($day); ?></td>
-                            <td class="numeric"><?php echo $sd['qty']; ?></td>
+                            <td class="numeric"><?php echo number_format((int)$sd['qty']); ?></td>
                             <td class="numeric">Rs. <?php echo number_format($sd['total'], 2); ?></td>
                         </tr>
                     <?php endforeach; ?>
@@ -185,7 +176,7 @@ $reportCategory = $reportCategory ?? '';
                             <td><?php echo htmlspecialchars($recorder); ?></td>
                             <td><?php echo htmlspecialchars($recorderSale['name']); ?></td>
                             <td><?php echo htmlspecialchars($recorderSale['product_id']); ?></td>
-                            <td class="numeric"><?php echo $recorderSale['qty']; ?></td>
+                            <td class="numeric"><?php echo number_format((int)$recorderSale['qty']); ?></td>
                             <td class="numeric">Rs. <?php echo number_format($recorderSale['total'], 2); ?></td>
                         </tr>
                     <?php endforeach; ?>

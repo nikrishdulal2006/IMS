@@ -62,8 +62,10 @@
 .brand-copy {
   display: flex;
   min-width: 0;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 4px;
   line-height: 1.2;
+  white-space: nowrap;
 }
 
 .brand-copy strong {
@@ -967,6 +969,40 @@ code,
   justify-content: flex-end;
 }
 
+.alerts-empty {
+  display: flex;
+  min-height: 78px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.alerts-empty::before {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 auto;
+  content: "";
+  background: var(--success);
+  border-radius: 50%;
+}
+
+.alerts-empty h2 {
+  margin: 0;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 550;
+}
+
+.alerts-empty p {
+  margin: 3px 0 0;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
 .alert-actions,
 .alert-card-actions {
   gap: 6px;
@@ -1038,6 +1074,11 @@ code,
   gap: 8px;
 }
 
+.sales-summary-filter-form {
+  grid-template-columns: repeat(4, minmax(120px, 220px)) max-content;
+  justify-content: space-between;
+}
+
 .sales-filter-field {
   display: grid;
   min-width: 0;
@@ -1059,14 +1100,15 @@ code,
   align-self: end;
 }
 
-.sales-summary-filter {
-  margin-bottom: 14px;
+.sales-summary-filter-form .sales-filter-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 6px;
 }
 
-.sales-summary-filter-heading h2 {
-  margin: 0 0 10px;
-  font-size: 15px;
-  font-weight: 500;
+.sales-summary-filter {
+  margin-bottom: 14px;
 }
 
 .sales-summary-page .stats {
@@ -1127,19 +1169,35 @@ code,
 }
 
 .inline-edit-form {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(220px, 320px) max-content;
+  align-items: end;
+  gap: 8px 12px;
+}
+
+.inline-edit-field {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+}
+
+.inline-edit-form .edit-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+}
+
+.inline-edit-form .edit-label {
+  margin: 0;
+  color: var(--fg-muted);
+  font-size: 12px;
+}
+
+.inline-edit-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
-  gap: 8px;
-}
-
-.edit-input {
-  min-height: 32px;
-  padding: 5px 7px;
-}
-
-.edit-label {
-  margin-right: -4px;
+  align-items: center;
+  gap: 6px;
 }
 
 .edit-optional {
@@ -1190,11 +1248,18 @@ code,
 .overview-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.8fr);
-  gap: 20px;
+  gap: 12px;
 }
 
 .overview-panel {
   min-width: 0;
+}
+
+.overview-grid > .overview-panel {
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
 }
 
 .overview-panel-heading {
@@ -1202,7 +1267,21 @@ code,
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
+}
+
+.overview-grid .empty-state {
+  display: flex;
+  min-height: 72px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0 0;
+  text-align: left;
+}
+
+.overview-grid .empty-state p {
+  margin: 0;
 }
 
 .overview-panel-heading p {
@@ -1271,8 +1350,8 @@ code,
 .overview-lists {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-  margin-top: 20px;
+  gap: 12px;
+  margin-top: 12px;
 }
 
 .overview-list {
@@ -1457,7 +1536,7 @@ code,
 }
 
 @media (max-width: 1100px) {
-  .overview-grid {
+  .app:not(.sidebar-collapsed) .overview-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1467,6 +1546,11 @@ code,
 
   .sales-filter-actions {
     grid-column: 1 / -1;
+  }
+
+  .sales-summary-filter-form .sales-filter-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
   }
 }
 
@@ -1497,6 +1581,15 @@ code,
 
   .mobile-menu-toggle {
     display: inline-flex;
+  }
+
+  .overview-grid,
+  .inline-edit-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inline-edit-actions {
+    justify-content: flex-start;
   }
 
   .main {
@@ -1539,6 +1632,11 @@ code,
 }
 
 @media (max-width: 560px) {
+  .overview-grid .empty-state {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .main {
     padding: 12px 12px 20px;
   }

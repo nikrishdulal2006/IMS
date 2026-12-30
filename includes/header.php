@@ -23,7 +23,7 @@ $navigationGroups = [
     ],
     'Sales' => [
         ['label' => 'Record sale', 'href' => 'dashboard.php?view=sale_add', 'icon' => 'sales', 'active' => $view === 'sale_add'],
-        ['label' => 'Sales history', 'href' => 'dashboard.php?view=sales', 'icon' => 'reports', 'active' => $view === 'sales'],
+        ['label' => 'Sales history', 'href' => 'dashboard.php?view=sales', 'icon' => 'history', 'active' => $view === 'sales'],
     ],
     'Management' => [
         ['label' => 'Reports', 'href' => 'dashboard.php?view=report', 'icon' => 'reports', 'active' => $view === 'report'],
@@ -40,7 +40,7 @@ $navigationGroups = [
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=2">
-    <link rel="stylesheet" href="css/app.css?v=15">
+    <link rel="stylesheet" href="css/app.css?v=21">
     <script src="assets/js/dashboard.js?v=10" defer></script>
 </head>
 <body>

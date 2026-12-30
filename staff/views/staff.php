@@ -81,24 +81,29 @@ $staffCountLabel = $staffCount === 1 ? 'account' : 'accounts';
                                 <input type="hidden" name="id" value="<?php echo $sid; ?>">
                                 <?php echo csrfField(); ?>
 
-                                <label class="edit-label">Username</label>
-                                <input type="text" name="username"
-                                       value="<?php echo htmlspecialchars($st['username']); ?>"
-                                       class="edit-input edit-username" required>
-
-                                <label class="edit-label">New password
-                                    <span class="edit-optional">(leave blank to keep)</span>
-                                </label>
-                                <div class="pw-input-wrap edit-pw-wrap">
-                                    <input type="password" name="password"
-                                           id="staff-password-edit-<?php echo $sid; ?>"
-                                           class="edit-input">
-                                    <button type="button" class="pw-toggle"
-                                            data-target="staff-password-edit-<?php echo $sid; ?>">Show</button>
+                                <div class="inline-edit-field">
+                                    <label class="edit-label" for="staff-username-edit-<?php echo $sid; ?>">Username</label>
+                                    <input type="text" name="username"
+                                           id="staff-username-edit-<?php echo $sid; ?>"
+                                           value="<?php echo htmlspecialchars($st['username']); ?>"
+                                           class="edit-input edit-username" required>
                                 </div>
-
-                                <button type="submit" class="btn btn-sm btn-primary">Save</button>
-                                <a href="dashboard.php?view=staff" class="btn btn-sm btn-ghost">Cancel</a>
+                                <div class="inline-edit-field">
+                                    <label class="edit-label" for="staff-password-edit-<?php echo $sid; ?>">
+                                        New password <span class="edit-optional">(leave blank to keep)</span>
+                                    </label>
+                                    <div class="pw-input-wrap edit-pw-wrap">
+                                        <input type="password" name="password"
+                                               id="staff-password-edit-<?php echo $sid; ?>"
+                                               class="edit-input">
+                                        <button type="button" class="pw-toggle"
+                                                data-target="staff-password-edit-<?php echo $sid; ?>">Show</button>
+                                    </div>
+                                </div>
+                                <div class="inline-edit-actions">
+                                    <button type="submit" class="btn btn-sm btn-primary">Save</button>
+                                    <a href="dashboard.php?view=staff" class="btn btn-sm btn-ghost">Cancel</a>
+                                </div>
                             </form>
                         </td>
                     </tr>

@@ -75,12 +75,6 @@ $salesTotalPages = $salesTotalPages ?? 1;
         <h2>Sales transactions</h2>
         <div class="toolbar-right no-print">
             <span class="table-result-count"><?php echo number_format($salesTotalRows); ?> transactions</span>
-            <?php
-            $exportQuery = $_GET;
-            unset($exportQuery['sales_page']);
-            $exportQuery['export'] = 'csv';
-            ?>
-            <a class="btn btn-secondary btn-sm" href="dashboard.php?<?php echo htmlspecialchars(http_build_query($exportQuery), ENT_QUOTES, 'UTF-8'); ?>">Export CSV</a>
             <button class="btn btn-secondary btn-sm" type="button" data-print>Print</button>
         </div>
     </div>

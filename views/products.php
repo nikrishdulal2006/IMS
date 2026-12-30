@@ -51,12 +51,6 @@ $stockFilter = $stockFilter ?? 'all';
         <?php endif; ?>
     </form>
     <div class="toolbar-right">
-        <?php
-        $productExportQuery = $_GET;
-        unset($productExportQuery['product_page']);
-        $productExportQuery['export'] = 'csv';
-        ?>
-        <a href="dashboard.php?<?php echo htmlspecialchars(http_build_query($productExportQuery), ENT_QUOTES, 'UTF-8'); ?>" class="btn btn-secondary">Export CSV</a>
         <a href="dashboard.php?view=sale_add" class="btn btn-secondary">Record Sale</a>
         <a href="dashboard.php?view=add"      class="btn btn-primary">+ Add Product</a>
     </div>

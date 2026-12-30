@@ -7,8 +7,10 @@
 ?>
 
 <div class="alerts-page">
+<?php if (!empty($sortedNotifications)): ?>
 <div class="toolbar">
     <div class="alert-actions">
+        <?php if ((int)$unreadNotifications > 0): ?>
         <form method="POST" action="dashboard.php?view=notifications">
             <?php echo csrfField(); ?>
             <button type="submit" name="action" value="mark_all_read"
@@ -16,6 +18,7 @@
                 Mark All as Read
             </button>
         </form>
+        <?php endif; ?>
         <form method="POST" action="dashboard.php?view=notifications"
               data-confirm="Delete all alerts? This cannot be undone.">
             <?php echo csrfField(); ?>
@@ -26,13 +29,16 @@
         </form>
     </div>
 </div>
+<?php endif; ?>
 
 <div class="alerts-list">
     <?php if (empty($sortedNotifications)): ?>
-        <div class="table-wrap alerts-empty">
-            <h2>All clear</h2>
-            <p>No alerts right now. Products are above the low-stock limit.</p>
-        </div>
+        <section class="alerts-empty" role="status">
+            <div>
+                <h2>All clear</h2>
+                <p>No notifications to review right now.</p>
+            </div>
+        </section>
     <?php else: ?>
         <?php foreach ($sortedNotifications as $n): $unread = (int)$n['is_read'] === 0; ?>
             <article class="alert-card<?php echo $unread ? '' : ' is-read'; ?>">
