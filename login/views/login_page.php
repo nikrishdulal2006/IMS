@@ -14,7 +14,7 @@ $pageTitle = $mode === 'forgot' ? 'Reset password' : 'Sign in';
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
-    <link rel="stylesheet" href="css/tokens.css?v=2">
+    <link rel="stylesheet" href="css/tokens.css?v=3">
     <link rel="stylesheet" href="css/login.css?v=33">
     <script src="assets/js/auth.js?v=2" defer></script>
 </head>

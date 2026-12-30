@@ -28,7 +28,7 @@ http_response_code($errorCode);
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo $errorCode; ?> | IMS Nepal</title>
     <script src="<?php echo htmlspecialchars($applicationBase, ENT_QUOTES, 'UTF-8'); ?>/assets/js/theme.js?v=1"></script>
-    <link rel="stylesheet" href="<?php echo htmlspecialchars($applicationBase, ENT_QUOTES, 'UTF-8'); ?>/css/tokens.css?v=2">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars($applicationBase, ENT_QUOTES, 'UTF-8'); ?>/css/tokens.css?v=3">
     <link rel="stylesheet" href="<?php echo htmlspecialchars($applicationBase, ENT_QUOTES, 'UTF-8'); ?>/css/error.css?v=2">
 </head>
 <body>

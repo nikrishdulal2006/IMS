@@ -100,3 +100,65 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* IMS Nepal visual system: calm inventory workspace with a warm local accent. */
+:root {
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-raised: #ffffff;
+  --surface-muted: #eef4f1;
+  --border: #dfe9e4;
+  --border-strong: #c7d6cf;
+  --fg: #172521;
+  --fg-muted: #65756f;
+  --accent: #0f766e;
+  --accent-hover: #0b5f59;
+  --accent-soft: #ddf3ed;
+  --warm: #f0ae45;
+  --warm-soft: #fff4df;
+  --danger: #c2413d;
+  --danger-soft: #fff0ef;
+  --success: #20815c;
+  --success-soft: #e8f7f0;
+  --warning: #b86a11;
+  --warning-soft: #fff7e8;
+  --sidebar-bg: #14221f;
+  --sidebar-fg: #f4fbf8;
+  --sidebar-muted: #a2bbb1;
+  --sidebar-border: rgb(255 255 255 / 11%);
+  --shadow-sm: 0 1px 2px rgb(24 45 38 / 6%);
+  --shadow-md: 0 14px 34px rgb(24 45 38 / 9%);
+  --shadow-lg: 0 22px 54px rgb(24 45 38 / 14%);
+  --radius-sm: 9px;
+  --radius-md: 13px;
+  --radius-lg: 20px;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0d1513;
+  --surface: #15211e;
+  --surface-raised: #1a2925;
+  --surface-muted: #1c2c28;
+  --border: #294039;
+  --border-strong: #3d594f;
+  --fg: #f1f7f4;
+  --fg-muted: #a0b5ad;
+  --accent: #67c9b8;
+  --accent-hover: #85dfce;
+  --accent-soft: #173b35;
+  --warm: #f2b95f;
+  --warm-soft: #3b2b19;
+  --danger: #f28b82;
+  --danger-soft: #3b2222;
+  --success: #70d49a;
+  --success-soft: #1d3a2e;
+  --warning: #f0bc70;
+  --warning-soft: #3d2d1d;
+  --sidebar-bg: #0a1412;
+  --sidebar-fg: #f4fbf8;
+  --sidebar-muted: #92aba1;
+  --sidebar-border: rgb(255 255 255 / 10%);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 24%);
+  --shadow-md: 0 14px 34px rgb(0 0 0 / 22%);
+  --shadow-lg: 0 22px 54px rgb(0 0 0 / 34%);
+}

@@ -11,6 +11,20 @@ $view = $view ?? 'list';
 $unreadNotifications = $unreadNotifications ?? 0;
 $username = (string)($_SESSION['username'] ?? 'Administrator');
 $initial = strtoupper(substr($username, 0, 1));
+$pageDescriptions = [
+    'overview' => 'A clear pulse on your products, sales, and shelves.',
+    'list' => 'Keep your catalogue accurate and easy to find.',
+    'add' => 'Add a new item to your store catalogue.',
+    'edit' => 'Update product details without losing its history.',
+    'sales' => 'Review bills and understand what is moving.',
+    'sale_add' => 'Create a clean bill and keep stock in sync.',
+    'inventory' => 'See the complete story behind a product.',
+    'movements' => 'Trace every stock-in, stock-out, and adjustment.',
+    'report' => 'Turn your sales data into practical decisions.',
+    'notifications' => 'Stay ahead of restocking and store alerts.',
+    'staff' => 'Manage the people who keep your store moving.',
+];
+$pageDescription = $pageDescriptions[$view] ?? 'Your simple inventory workspace for Nepal.';
 
 $navigationGroups = [
     'Workspace' => [
@@ -39,8 +53,8 @@ $navigationGroups = [
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
-    <link rel="stylesheet" href="css/tokens.css?v=2">
-    <link rel="stylesheet" href="css/app.css?v=21">
+    <link rel="stylesheet" href="css/tokens.css?v=3">
+    <link rel="stylesheet" href="css/app.css?v=22">
     <script src="assets/js/dashboard.js?v=10" defer></script>
 </head>
 <body>
@@ -48,8 +62,8 @@ $navigationGroups = [
     <aside class="sidebar">
         <div class="sidebar-brand">
             <a href="dashboard.php?view=overview" class="brand brand-link">
-                <span class="brand-mark">I</span>
-                <span class="brand-copy">IMS <strong>Nepal</strong></span>
+                <span class="brand-mark"><span>I</span><i></i></span>
+                <span class="brand-copy"><strong>IMS Nepal</strong><small>Inventory workspace</small></span>
             </a>
             <button type="button" class="sidebar-toggle" data-sidebar-toggle
                 aria-label="Collapse navigation" aria-expanded="true" aria-controls="primary-navigation">
@@ -74,6 +88,10 @@ $navigationGroups = [
             <?php endforeach; ?>
         </nav>
         <div class="sidebar-footer">
+            <div class="sidebar-tip">
+                <span class="sidebar-tip-icon"><?php echo uiIcon('spark'); ?></span>
+                <span><strong>Small tip</strong><small>Restock before items reach <?php echo LOW_STOCK_THRESHOLD; ?> units.</small></span>
+            </div>
             <form method="POST" action="signin.php?action=logout">
                 <?php echo csrfField(); ?>
                 <button type="submit" class="nav-link logout">
@@ -94,8 +112,10 @@ $navigationGroups = [
                     aria-label="Open navigation" aria-expanded="false" aria-controls="primary-navigation">
                 <?php echo uiIcon('menu'); ?>
                 </button>
-                <div>
+                <div class="page-heading-copy">
+                    <div class="page-kicker"><span></span> IMS NEPAL <b>•</b> INVENTORY WORKSPACE</div>
                     <h1><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
+                    <p class="page-subtitle"><?php echo htmlspecialchars($pageDescription, ENT_QUOTES, 'UTF-8'); ?></p>
                 </div>
             </div>
             <div class="topbar-actions">
@@ -113,6 +133,9 @@ $navigationGroups = [
                         </select>
                         <button class="btn btn-secondary btn-sm" type="submit">Apply</button>
                     </form>
+                <?php endif; ?>
+                <?php if ($view !== 'sale_add'): ?>
+                    <a class="btn btn-primary topbar-cta" href="dashboard.php?view=sale_add" aria-label="Record a sale"><?php echo uiIcon('plus'); ?> <span>Record sale</span></a>
                 <?php endif; ?>
                 <a href="dashboard.php?view=notifications" class="icon-button notification-button"
                    aria-label="Notifications<?php echo $unreadNotifications ? ': ' . (int)$unreadNotifications . ' unread' : ''; ?>"

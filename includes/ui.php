@@ -25,6 +25,12 @@ function uiIcon(string $name, string $class = 'icon'): string
         'plus' => '<path d="M12 5v14M5 12h14"/>',
         'arrow' => '<path d="M5 12h14M13 6l6 6-6 6"/>',
         'box' => '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9"/>',
+        'wallet' => '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H19a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6.5A2.5 2.5 0 0 1 4 17.5v-11Z"/><path d="M4 7h13.5A2.5 2.5 0 0 1 20 9.5V12h-5a2 2 0 0 0 0 4h5"/><path d="M16 14h.01"/>',
+        'trend' => '<path d="M4 17 9 12l3 3 7-8"/><path d="M15 7h4v4"/>',
+        'spark' => '<path d="m12 3 1.4 5.6L19 10l-5.6 1.4L12 17l-1.4-5.6L5 10l5.6-1.4L12 3Z"/><path d="m19 16 .5 2 2 .5-2 .5-.5 2-.5-2-2-.5 2-.5.5-2Z"/>',
+        'check' => '<path d="m5 12 4 4L19 6"/>',
+        'search' => '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
+        'chevron' => '<path d="m9 18 6-6-6-6"/>',
     ];
 
     $path = $icons[$name] ?? '<circle cx="12" cy="12" r="9"/>';
