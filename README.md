@@ -17,7 +17,7 @@ The project uses server-rendered PHP, HTML, CSS, and vanilla JavaScript. No Comp
 2. Start Apache and MySQL/MariaDB.
 3. Configure the connection in `config/connector.php`.
 4. Ensure the `ims` database and an administrator account have already been created. Normal page requests do not create or reset the database.
-5. Open the project root (for example, `http://localhost/IMS/`). It forwards to sign-in. Successful sign-ins go to the dashboard for the account's role.
+5. Open the project root (for example, `http://localhost/IMS/`) to go directly to sign-in. A compact, read-only overview is also available at `http://localhost/IMS/landing/`. Successful sign-ins go to the dashboard for the account's role.
 
 ## Accounts
 
@@ -43,6 +43,7 @@ css/                Shared design tokens, application, login, and error styles
 dashboard/          Administrator routing, queries, and actions
 errors/             Application error pages
 includes/           Authentication, shared helpers, icons, and invoices
+landing/            Compact read-only product overview
 login/              Sign-in and password-recovery handlers and views
 sql/                Database schema, relationships, and manual migrations
 staff/              Staff workspace views and navigation
