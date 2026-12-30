@@ -40,7 +40,7 @@ $navigationGroups = [
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=2">
-    <link rel="stylesheet" href="css/app.css?v=14">
+    <link rel="stylesheet" href="css/app.css?v=15">
     <script src="assets/js/dashboard.js?v=10" defer></script>
 </head>
 <body>

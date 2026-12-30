@@ -1393,20 +1393,23 @@ code,
 }
 
 .app.sidebar-collapsed .sidebar-brand {
+  position: relative;
   justify-content: center;
+}
+
+.app.sidebar-collapsed .brand-mark {
+  opacity: 0;
 }
 
 .app.sidebar-collapsed .sidebar-toggle {
   position: absolute;
-  top: 15px;
-  right: 4px;
-  width: 22px;
-  opacity: 0;
-}
-
-.app.sidebar-collapsed .sidebar-brand:hover .sidebar-toggle,
-.app.sidebar-collapsed .sidebar-toggle:focus-visible {
+  top: 0;
+  left: 50%;
+  right: auto;
+  width: 28px;
+  height: 28px;
   opacity: 1;
+  transform: translateX(-50%);
 }
 
 .app.sidebar-collapsed .nav-link {
