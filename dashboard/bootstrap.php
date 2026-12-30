@@ -21,14 +21,8 @@ if (!defined('DASHBOARD_CONTROLLER')) {
     exit('Direct access not allowed.');
 }
 
-if ($pdo->query("SHOW COLUMNS FROM products LIKE 'sku'")->fetch()) {
-    require_once __DIR__ . '/../install/helpers.php';
-    require_once __DIR__ . '/../install/migrations.php';
-    migrateSchema($pdo);
-}
-
-$allowedViews = ['list', 'add', 'edit', 'sales', 'sale_add', 'inventory', 'report', 'notifications', 'staff'];
-$view = $_GET['view'] ?? 'list';
+$allowedViews = ['overview', 'list', 'add', 'edit', 'sales', 'sale_add', 'inventory', 'report', 'notifications', 'staff'];
+$view = $_GET['view'] ?? 'overview';
 if (!in_array($view, $allowedViews, true)) {
     $view = 'list';
 }
@@ -39,7 +33,7 @@ $editProduct = null;
 $detailProduct = null;
 $editStaff = null;
 
-[$products, $sales, $notifications, $staffUsers] = loadLists($pdo);
+[$products, $sales, $notifications, $staffUsers] = loadLists($pdo, $view);
 
 // download bill as pdf
 if (($_GET['download'] ?? '') === 'pdf' && isset($_GET['sale_id'])) {

@@ -19,7 +19,8 @@ function requireRole(string $role): void
 {
     requireAuth();
     if (($_SESSION['role'] ?? '') !== $role) {
-        header('Location: signin.php');
+        http_response_code(403);
+        require __DIR__ . '/../errors/403.php';
         exit;
     }
 }

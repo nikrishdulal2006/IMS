@@ -33,7 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_once __DIR__ . '/actions/staff.php';          // staff_create/update/delete
 
     // reload lists after any action
-    [$products, $sales, $notifications, $staffUsers] = loadLists($pdo);
+    [$products, $sales, $notifications, $staffUsers] = loadLists($pdo, $view);
 
     if ($view === 'inventory' && $detailProduct) {
         $detailProduct = getProduct($pdo, (int)$detailProduct['id']);
