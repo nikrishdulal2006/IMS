@@ -19,11 +19,17 @@ if (!defined('DASHBOARD_CONTROLLER')) {
 }
 
 if ($action === 'sale') {
-    $result = recordSaleFromPost($pdo);
-    if ($result['ok']) {
-        $successMessage = $result['message'];
-        $view = 'sales';
+    $submittedSaleToken = $_POST['sale_form_token'] ?? null;
+    if (!consumeSaleFormToken($submittedSaleToken)) {
+        $errorMessage = 'This sale form has already been submitted or expired. Review the sale and try again.';
+        $view = 'sale_add';
     } else {
+        $result = recordSaleFromPost($pdo);
+        if ($result['ok']) {
+            $_SESSION['ims_flash_success'] = $result['message'];
+            header('Location: dashboard.php?view=sales&sales_page=1', true, 303);
+            exit;
+        }
         $errorMessage = $result['message'];
         $view = 'sale_add';
     }
@@ -31,30 +37,44 @@ if ($action === 'sale') {
 
 if ($action === 'delete_sale') {
     $sid = (int)($_POST['id'] ?? 0);
-    $sale = getSale($pdo, $sid);
+    $pdo->beginTransaction();
+    try {
+        $saleStatement = $pdo->prepare('SELECT * FROM sales WHERE id = ? FOR UPDATE');
+        $saleStatement->execute([$sid]);
+        $sale = $saleStatement->fetch(PDO::FETCH_ASSOC);
+        if (!$sale) {
+            throw new DomainException('Sale not found.');
+        }
 
-    if (!$sale) {
-        $errorMessage = 'Sale not found.';
-        $view = 'sales';
-    } else {
         $code = (string)($sale['product_id'] ?? '');
-        $prod = null;
         if ($code !== '') {
-            $stmt = $pdo->prepare("SELECT * FROM products WHERE product_id=?");
-            $stmt->execute([$code]);
-            $prod = $stmt->fetch(PDO::FETCH_ASSOC);
+            $productStatement = $pdo->prepare('SELECT * FROM products WHERE product_id = ? FOR UPDATE');
+            $productStatement->execute([$code]);
+            $product = $productStatement->fetch(PDO::FETCH_ASSOC);
+            if (!$product) {
+                throw new DomainException('The associated product is missing; the sale was not changed.');
+            }
+
+            $quantity = (int)$sale['quantity'];
+            $restoredQuantity = (int)$product['quantity'] + $quantity;
+            $pdo->prepare('UPDATE products SET quantity = quantity + ? WHERE id = ?')
+                ->execute([$quantity, (int)$product['id']]);
+            logMovement($pdo, $code, 'in', $quantity, $restoredQuantity, 'Sale cancelled / stock restored');
         }
 
-        if ($prod) {
-            $pdo->prepare("UPDATE products SET quantity=quantity+? WHERE product_id=?")
-                ->execute([(int)$sale['quantity'], $code]);
-
-            $restoredQty = (int)$prod['quantity'] + (int)$sale['quantity'];
-            logMovement($pdo, $code, 'in', (int)$sale['quantity'], $restoredQty, 'Sale cancelled / stock restored');
-        }
-
-        $pdo->prepare("DELETE FROM sales WHERE id=?")->execute([$sid]);
+        $pdo->prepare('DELETE FROM sales WHERE id = ?')->execute([$sid]);
+        $pdo->commit();
         $successMessage = 'Sale deleted and stock restored.';
-        $view = 'sales';
+    } catch (DomainException $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        $errorMessage = $e->getMessage();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
     }
+    $view = 'sales';
 }

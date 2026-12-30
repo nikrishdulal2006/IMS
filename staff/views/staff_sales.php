@@ -25,8 +25,8 @@
                 <tr>
                     <th>Bill</th>
                     <th>Product</th>
-                    <th>Qty</th>
-                    <th>Total</th>
+                    <th class="numeric">Qty</th>
+                    <th class="numeric">Total</th>
                     <th>Date</th>
                     <th>Action</th>
                 </tr>
@@ -36,8 +36,8 @@
                 <tr>
                     <td><?php echo htmlspecialchars($sale['bill_no']); ?></td>
                     <td><?php echo htmlspecialchars($sale['product_name']); ?></td>
-                    <td><?php echo (int)$sale['quantity']; ?></td>
-                    <td>Rs.<?php echo number_format((float)$sale['total'], 2); ?></td>
+                    <td class="numeric"><?php echo (int)$sale['quantity']; ?></td>
+                    <td class="numeric">Rs. <?php echo number_format((float)$sale['total'], 2); ?></td>
                     <td><?php echo htmlspecialchars($sale['sale_date']); ?></td>
                     <td>
                         <a href="Staff_dashboard.php?download=pdf&sale_id=<?php echo (int)$sale['id']; ?>"

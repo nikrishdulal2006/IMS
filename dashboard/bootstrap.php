@@ -21,7 +21,7 @@ if (!defined('DASHBOARD_CONTROLLER')) {
     exit('Direct access not allowed.');
 }
 
-$allowedViews = ['overview', 'list', 'add', 'edit', 'sales', 'sale_add', 'inventory', 'report', 'notifications', 'staff'];
+$allowedViews = ['overview', 'list', 'add', 'edit', 'sales', 'sale_add', 'inventory', 'movements', 'report', 'notifications', 'staff'];
 $view = $_GET['view'] ?? 'overview';
 if (!in_array($view, $allowedViews, true)) {
     $view = 'list';

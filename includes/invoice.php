@@ -6,9 +6,11 @@ if (!function_exists('makeBillNo')) {
 }
 
 function downloadInvoicePdf(array $sale): void {
-    $total    = (float)$sale['total'];
-    $subtotal = round($total / 1.13, 2);
-    $tax      = round($total - $subtotal, 2);
+    $qty = (int)($sale['quantity'] ?? 0);
+    $unitPriceCents = moneyToCents($sale['unit_price'] ?? '0.00');
+    $subtotalCents = $unitPriceCents * $qty;
+    $totalCents = moneyToCents($sale['total'] ?? '0.00');
+    $taxCents = $totalCents - $subtotalCents;
 
     $billNo      = htmlspecialchars($sale['bill_no']       ?? '');
     $saleDate    = htmlspecialchars($sale['sale_date']      ?? '');
@@ -16,7 +18,6 @@ function downloadInvoicePdf(array $sale): void {
     $custPhone   = htmlspecialchars($sale['customer_phone'] ?? '');
     $productName = htmlspecialchars($sale['product_name']   ?? '');
     $productId = htmlspecialchars($sale['product_id']            ?? '');
-    $qty         = (int)($sale['quantity']  ?? 0);
     $unitPrice   = number_format((float)($sale['unit_price'] ?? 0), 2);
     $note        = htmlspecialchars($sale['note'] ?? '');
 
@@ -29,7 +30,7 @@ function downloadInvoicePdf(array $sale): void {
     <title>Invoice <?php echo $billNo; ?></title>
     <script src="assets/js/invoice.js?v=1" defer></script>
     <style>
-        body { font-family: monospace; max-width: 400px; margin: 2rem auto; padding: 1rem; color: #000; }
+        body { font-family: system-ui, sans-serif; max-width: 420px; margin: 2rem auto; padding: 1rem; color: #171717; }
         h2 { text-align: center; margin: 0; }
         .center { text-align: center; }
         hr { border: none; border-top: 1px dashed #000; margin: .5rem 0; }
@@ -46,7 +47,6 @@ function downloadInvoicePdf(array $sale): void {
 <body>
 
 <h2>IMS Nepal</h2>
-<p class="center small">Ph: +977 9842020363 | sales@IMS.com</p>
 <hr>
 
 <p>
@@ -67,23 +67,22 @@ function downloadInvoicePdf(array $sale): void {
     <tr>
         <td><?php echo $productName; ?><br><span class="small"><?php echo $productId; ?></span></td>
         <td class="right"><?php echo $qty; ?></td>
-        <td class="right">Rs.<?php echo $unitPrice; ?></td>
-        <td class="right">Rs.<?php echo number_format($subtotal, 2); ?></td>
+        <td class="right">Rs. <?php echo $unitPrice; ?></td>
+        <td class="right">Rs. <?php echo number_format($subtotalCents / 100, 2); ?></td>
     </tr>
 </table>
 
 <hr>
 
 <table>
-    <tr><td>Subtotal</td><td class="right">Rs. <?php echo number_format($subtotal, 2); ?></td></tr>
-    <tr><td>VAT (13%)</td><td class="right">Rs. <?php echo number_format($tax, 2); ?></td></tr>
-    <tr class="bold"><td>TOTAL</td><td class="right">Rs. <?php echo number_format($total, 2); ?></td></tr>
+    <tr><td>Subtotal</td><td class="right">Rs. <?php echo number_format($subtotalCents / 100, 2); ?></td></tr>
+    <tr><td>VAT (13%)</td><td class="right">Rs. <?php echo number_format($taxCents / 100, 2); ?></td></tr>
+    <tr class="bold"><td>TOTAL</td><td class="right">Rs. <?php echo number_format($totalCents / 100, 2); ?></td></tr>
 </table>
 
 <hr>
 
 <?php if ($note): ?><p class="small">Note: <?php echo $note; ?></p><?php endif; ?>
-<p class="center small">Thank you for your business!</p>
 
 <div class="actions">
     <button type="button" data-print-invoice>Print / Save PDF</button>

@@ -89,14 +89,14 @@ $reportCategory = $reportCategory ?? '';
     <section class="stats sales-summary-stats" aria-label="Sales overview">
         <div class="stat-card sales-metric-units">
             <div class="sales-summary-metric-content">
-                <div class="stat-label">Units Sold</div>
+                <div class="stat-label">Units sold</div>
                 <div class="stat-value"><?php echo $salesUnits; ?></div>
             </div>
         </div>
         <div class="stat-card sales-metric-revenue">
             <div class="sales-summary-metric-content">
-                <div class="stat-label">Revenue (incl. 13% VAT)</div>
-                <div class="stat-value">Rs.<?php echo number_format($salesTotal, 2); ?></div>
+                <div class="stat-label">Revenue (incl. VAT)</div>
+                <div class="stat-value">Rs. <?php echo number_format($salesTotal, 2); ?></div>
             </div>
         </div>
         <div class="stat-card sales-metric-transactions">
@@ -122,8 +122,8 @@ $reportCategory = $reportCategory ?? '';
                         <tr>
                             <th>Product</th>
                             <th>Product-ID</th>
-                            <th>Units Sold</th>
-                            <th>Total</th>
+                            <th class="numeric">Units Sold</th>
+                            <th class="numeric">Total</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -131,8 +131,8 @@ $reportCategory = $reportCategory ?? '';
                         <tr>
                             <td><?php echo htmlspecialchars($sp['name']); ?></td>
                             <td><?php echo htmlspecialchars($sp['product_id']); ?></td>
-                            <td><?php echo $sp['qty']; ?></td>
-                            <td>Rs.<?php echo number_format($sp['total'], 2); ?></td>
+                            <td class="numeric"><?php echo $sp['qty']; ?></td>
+                            <td class="numeric">Rs. <?php echo number_format($sp['total'], 2); ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -147,16 +147,16 @@ $reportCategory = $reportCategory ?? '';
                     <thead>
                         <tr>
                             <th>Date</th>
-                            <th>Units Sold</th>
-                            <th>Total</th>
+                            <th class="numeric">Units Sold</th>
+                            <th class="numeric">Total</th>
                         </tr>
                     </thead>
                     <tbody>
                     <?php foreach ($salesByDay as $day => $sd): ?>
                         <tr>
                             <td><?php echo htmlspecialchars($day); ?></td>
-                            <td><?php echo $sd['qty']; ?></td>
-                            <td>Rs.<?php echo number_format($sd['total'], 2); ?></td>
+                            <td class="numeric"><?php echo $sd['qty']; ?></td>
+                            <td class="numeric">Rs. <?php echo number_format($sd['total'], 2); ?></td>
                         </tr>
                     <?php endforeach; ?>
                     </tbody>
@@ -174,8 +174,8 @@ $reportCategory = $reportCategory ?? '';
                         <th>Recorded By</th>
                         <th>Product</th>
                         <th>Product-ID</th>
-                        <th>Units Sold</th>
-                        <th>Total</th>
+                        <th class="numeric">Units Sold</th>
+                        <th class="numeric">Total</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -185,8 +185,8 @@ $reportCategory = $reportCategory ?? '';
                             <td><?php echo htmlspecialchars($recorder); ?></td>
                             <td><?php echo htmlspecialchars($recorderSale['name']); ?></td>
                             <td><?php echo htmlspecialchars($recorderSale['product_id']); ?></td>
-                            <td><?php echo $recorderSale['qty']; ?></td>
-                            <td>Rs.<?php echo number_format($recorderSale['total'], 2); ?></td>
+                            <td class="numeric"><?php echo $recorderSale['qty']; ?></td>
+                            <td class="numeric">Rs. <?php echo number_format($recorderSale['total'], 2); ?></td>
                         </tr>
                     <?php endforeach; ?>
                 <?php endforeach; ?>

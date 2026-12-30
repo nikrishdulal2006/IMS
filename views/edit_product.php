@@ -45,9 +45,8 @@ if (!is_array($editProduct)) {
             </div>
 
             <div class="form-group">
-                <label>Quantity <span class="req">*</span></label>
-                <input type="number" name="quantity" min="0" step="1" required
-                       value="<?php echo htmlspecialchars((string)$editProduct['quantity']); ?>">
+                <label>Current quantity</label>
+                <div class="form-readonly-value"><?php echo number_format((int)$editProduct['quantity']); ?> units</div>
             </div>
 
             <div class="form-group full">

@@ -32,25 +32,15 @@ $showAlerts = in_array($view, ['list', 'inventory', 'notifications'], true);
 
 $pageTitles = [
     'overview' => 'Overview',
-    'list' => 'Products', 'add' => 'Add Product', 'edit' => 'Modify Product',
-    'sales' => 'Sales Report', 'sale_add' => 'Record Sale', 'inventory' => 'Inventory Details',
-    'report' => 'Sales Summary', 'notifications' => 'Alerts', 'staff' => 'Manage Staff',
+    'list' => 'Products', 'add' => 'Add Product', 'edit' => 'Edit Product',
+    'sales' => 'Sales history', 'sale_add' => 'Record sale', 'inventory' => 'Product details',
+    'movements' => 'Stock movements', 'report' => 'Reports', 'notifications' => 'Notifications',
+    'staff' => 'Staff management',
 ];
 
-$pageSub = [
-    'overview' => 'A live view of stock, sales, and activity.',
-    'list' => 'Stock counts, inventory value, and low-stock warnings on one screen.',
-    'add' => 'Five fields. Your product is trackable the moment you save.',
-    'edit' => 'Change price or quantity. Past sales and stock history stay untouched.',
-    'sales' => 'Every sale with bill number and PDF invoice.',
-    'sale_add' => 'Stock and revenue update the moment you save.',
-    'inventory' => 'Full movement and sales history for this Product-ID.',
-    'report' => 'Totals by product, by staff, and by day.',
-    'notifications' => 'Low-stock warnings, newest first.',
-    'staff' => 'Add staff and manage staff accounts.',
-];
-
-$pageTitle = $pageTitles[$view] ?? 'Dashboard';
+$pageTitle = $view === 'list' && $stockFilter === 'low'
+    ? 'Low stock'
+    : ($pageTitles[$view] ?? 'Dashboard');
 
 if ($view === 'overview') {
     $period = $_GET['period'] ?? 'month';

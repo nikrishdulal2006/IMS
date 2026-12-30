@@ -46,27 +46,102 @@ function logMovement(
     )->execute([$productCode, $type, $amt, $bal, $note]);
 }
 
+function moneyToCents($amount): int
+{
+    $value = trim((string)$amount);
+    if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $value)) {
+        throw new DomainException('The product price is invalid.');
+    }
+
+    $parts = explode('.', $value, 2);
+    $whole = (int)$parts[0];
+    $fraction = (int)str_pad($parts[1] ?? '', 2, '0');
+    return ($whole * 100) + $fraction;
+}
+
+function centsToMoney(int $amount): string
+{
+    return intdiv($amount, 100) . '.' . str_pad((string)($amount % 100), 2, '0', STR_PAD_LEFT);
+}
+
+function saleFormToken(): string
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $now = time();
+    $tokens = $_SESSION['sale_form_tokens'] ?? [];
+    foreach ($tokens as $token => $issuedAt) {
+        if (!is_int($issuedAt) || $now - $issuedAt > 7200) {
+            unset($tokens[$token]);
+        }
+    }
+
+    $token = bin2hex(random_bytes(32));
+    $tokens[$token] = $now;
+    $_SESSION['sale_form_tokens'] = $tokens;
+    return $token;
+}
+
+function consumeSaleFormToken($submittedToken): bool
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+    if (!is_string($submittedToken) || $submittedToken === '') {
+        return false;
+    }
+
+    $tokens = $_SESSION['sale_form_tokens'] ?? [];
+    foreach ($tokens as $token => $issuedAt) {
+        if (is_int($issuedAt) && time() - $issuedAt <= 7200 && hash_equals((string)$token, $submittedToken)) {
+            unset($tokens[$token]);
+            $_SESSION['sale_form_tokens'] = $tokens;
+            return true;
+        }
+    }
+    $_SESSION['sale_form_tokens'] = $tokens;
+    return false;
+}
+
 function recordSale(
     PDO $pdo,
-    array $product,
+    int $productId,
     int $quantity,
-    float $unitPrice,
     string $customerName,
     string $customerPhone,
     string $note,
     string $saleDate,
     ?string $staffName = null
 ): array {
-    $subtotal = round($unitPrice * $quantity, 2);
-    $tax = round($subtotal * TAX_RATE, 2);
-    $total = round($subtotal + $tax, 2);
-    $oldQuantity = (int)$product['quantity'];
-    $newQuantity = $oldQuantity - $quantity;
-
-    // insert first, deduct stock second - everything in one transaction so a
-    // failure can never leave stock deducted without a matching sale record
     $pdo->beginTransaction();
     try {
+        $productStatement = $pdo->prepare('SELECT * FROM products WHERE id = ? FOR UPDATE');
+        $productStatement->execute([$productId]);
+        $product = $productStatement->fetch(PDO::FETCH_ASSOC);
+        if (!$product) {
+            throw new DomainException('Select a valid product.');
+        }
+
+        $oldQuantity = (int)$product['quantity'];
+        if ($quantity < 1 || $quantity > $oldQuantity) {
+            throw new DomainException('Not enough stock. Available: ' . $oldQuantity . '.');
+        }
+
+        $unitPriceCents = moneyToCents($product['price']);
+        $maxTotalCents = 999999999999;
+        if ($unitPriceCents > intdiv($maxTotalCents, $quantity)) {
+            throw new DomainException('The sale total exceeds the supported amount.');
+        }
+        $subtotalCents = $unitPriceCents * $quantity;
+        $taxPercent = (int)round(TAX_RATE * 100);
+        $taxCents = intdiv(($subtotalCents * $taxPercent) + 50, 100);
+        $totalCents = $subtotalCents + $taxCents;
+        if ($totalCents > $maxTotalCents) {
+            throw new DomainException('The sale total exceeds the supported amount.');
+        }
+
         $pdo->prepare(
             "INSERT INTO sales (bill_no, product_id, product_name, category, quantity, unit_price, total, customer_name, customer_phone, note, sale_date, staff_name)
              VALUES ('', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
@@ -75,8 +150,8 @@ function recordSale(
             $product['name'],
             $product['category'] ?? 'General',
             $quantity,
-            $unitPrice,
-            $total,
+            centsToMoney($unitPriceCents),
+            centsToMoney($totalCents),
             $customerName,
             $customerPhone,
             $note,
@@ -88,25 +163,32 @@ function recordSale(
         $billNo = makeBillNo($saleId);
         $pdo->prepare('UPDATE sales SET bill_no=? WHERE id=?')->execute([$billNo, $saleId]);
 
-        $pdo->prepare('UPDATE products SET quantity=? WHERE id=?')
-            ->execute([$newQuantity, (int)$product['id']]);
+        $stockUpdate = $pdo->prepare(
+            'UPDATE products SET quantity = quantity - ? WHERE id = ? AND quantity >= ?'
+        );
+        $stockUpdate->execute([$quantity, (int)$product['id'], $quantity]);
+        if ($stockUpdate->rowCount() !== 1) {
+            throw new DomainException('Stock changed while saving. Review the available quantity and try again.');
+        }
 
+        $newQuantity = $oldQuantity - $quantity;
         logMovement($pdo, $product['product_id'], 'sale', $quantity, $newQuantity, 'Sale ' . $billNo);
+        checkStockNotification($pdo, array_merge($product, ['quantity' => $newQuantity]), $oldQuantity, $newQuantity);
 
         $pdo->commit();
     } catch (Throwable $e) {
-        $pdo->rollBack();
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
         throw $e;
     }
-
-    checkStockNotification($pdo, array_merge($product, ['quantity' => $newQuantity]), $oldQuantity, $newQuantity);
 
     return [
         'id' => $saleId,
         'bill_no' => $billNo,
-        'subtotal' => $subtotal,
-        'tax' => $tax,
-        'total' => $total,
+        'subtotal' => centsToMoney($subtotalCents),
+        'tax' => centsToMoney($taxCents),
+        'total' => centsToMoney($totalCents),
     ];
 }
 
@@ -191,16 +273,11 @@ function recordSaleFromPost(PDO $pdo): array
     $note = $postString('note');
     $customerName = $postString('customer_name');
     $customerPhone = $postString('customer_phone');
-    $product = $pid !== false && $pid > 0 ? getProduct($pdo, $pid) : null;
-
-    if (!$product) {
+    if ($pid === false || $pid < 1) {
         return ['ok' => false, 'message' => 'Select a valid product.'];
     }
     if (!preg_match('/^\d+$/', $qty) || (int)$qty < 1) {
         return ['ok' => false, 'message' => 'Quantity must be at least 1.'];
-    }
-    if ((int)$qty > (int)$product['quantity']) {
-        return ['ok' => false, 'message' => 'Not enough stock. Available: ' . $product['quantity'] . '.'];
     }
     if ($customerName === '') {
         return ['ok' => false, 'message' => 'Customer name is required.'];
@@ -218,17 +295,20 @@ function recordSaleFromPost(PDO $pdo): array
         return ['ok' => false, 'message' => 'Note must be 255 characters or fewer.'];
     }
 
-    $sale = recordSale(
-        $pdo,
-        $product,
-        (int)$qty,
-        round((float)$product['price'], 2),
-        $customerName !== '' ? $customerName : 'Walk-in Customer',
-        $customerPhone,
-        $note,
-        date('Y-m-d'),
-        $_SESSION['username'] ?? 'admin'
-    );
+    try {
+        $sale = recordSale(
+            $pdo,
+            (int)$pid,
+            (int)$qty,
+            $customerName,
+            $customerPhone,
+            $note,
+            date('Y-m-d'),
+            $_SESSION['username'] ?? 'admin'
+        );
+    } catch (DomainException $e) {
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
 
     return ['ok' => true, 'message' => 'Sale recorded. Bill No: ' . $sale['bill_no'] . '.'];
 }
