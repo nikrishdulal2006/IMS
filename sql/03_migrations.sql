@@ -16,6 +16,9 @@ ALTER TABLE users ADD COLUMN email VARCHAR(150) NULL AFTER username, ADD UNIQUE 
 -- [users.staff_number]
 ALTER TABLE users ADD COLUMN staff_number INT UNSIGNED NULL AFTER role, ADD KEY idx_users_staff_number (staff_number);
 
+-- [users.must_change_password]
+ALTER TABLE users ADD COLUMN must_change_password TINYINT(1) NOT NULL DEFAULT 0 AFTER password_hash;
+
 -- [sales.staff_name]
 ALTER TABLE sales ADD COLUMN staff_name VARCHAR(100) NULL AFTER sale_date;
 

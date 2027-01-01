@@ -74,10 +74,10 @@ if ($action === 'staff_update') {
             $view = 'staff';
         } else {
             if ($newPass !== '') {
-                $pdo->prepare("UPDATE users SET username=?, password_hash=? WHERE id=?")
+                $pdo->prepare("UPDATE users SET username=?, password_hash=?, must_change_password=1 WHERE id=? AND role='staff'")
                     ->execute([$newUser, password_hash($newPass, PASSWORD_DEFAULT), $id]);
             } else {
-                $pdo->prepare("UPDATE users SET username=? WHERE id=?")->execute([$newUser, $id]);
+                $pdo->prepare("UPDATE users SET username=? WHERE id=? AND role='staff'")->execute([$newUser, $id]);
             }
             $successMessage = 'Staff account updated.';
             $view = 'staff';

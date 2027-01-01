@@ -20,6 +20,15 @@ if (!in_array($view, $allowedViews, true)) {
     $view = 'overview';
 }
 
+$passwordChangeStatement = $pdo->prepare(
+    "SELECT must_change_password FROM users WHERE id=? AND role='staff' LIMIT 1"
+);
+$passwordChangeStatement->execute([(int)($_SESSION['user_id'] ?? 0)]);
+$mustChangePassword = (bool)$passwordChangeStatement->fetchColumn();
+if ($mustChangePassword) {
+    $view = 'account';
+}
+
 $errorMessage = '';
 $successMessage = '';
 
@@ -77,7 +86,7 @@ if ($view === 'sales') {
 }
 
 // Allow staff to download only their own invoices.
-if (($_GET['download'] ?? '') === 'pdf' && isset($_GET['sale_id'])) {
+if (!$mustChangePassword && ($_GET['download'] ?? '') === 'pdf' && isset($_GET['sale_id'])) {
     $sale = getSale($pdo, (int) $_GET['sale_id']);
 
     if (!$sale || ($sale['staff_name'] ?? '') !== $staffName) {
@@ -92,6 +101,7 @@ if (($_GET['download'] ?? '') === 'pdf' && isset($_GET['sale_id'])) {
 // Process a submitted sale.
 if (
     $_SERVER['REQUEST_METHOD'] === 'POST'
+    && !$mustChangePassword
     && ($_POST['action'] ?? '') === 'sale'
 ) {
     if (!validateCsrf()) {

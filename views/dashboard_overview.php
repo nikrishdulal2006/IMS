@@ -1,4 +1,24 @@
 <?php
+if (!defined('DASHBOARD_CONTROLLER')) {
+    http_response_code(403);
+    exit('Direct access not allowed.');
+}
+
+/**
+ * Overview data supplied by dashboard/stats.php.
+ *
+ * @var int $totalProducts
+ * @var int $totalStock
+ * @var float $totalValue
+ * @var int $lowStockCount
+ * @var string $period
+ * @var array<string, string> $periodLabels
+ * @var array{transactions: int|string, revenue: float|string, units: int|string} $periodSales
+ * @var list<array{label: string, value: float}> $salesTrend
+ * @var list<array{id: int|string, name: string, product_id: string, quantity: int|string}> $lowStockProducts
+ * @var list<array{bill_no: string, product_name: string, total: float|string, sale_date: string}> $recentSales
+ * @var list<array{product_name: string, units: int|string, revenue: float|string}> $topProducts
+ */
 $chartValues = array_column($salesTrend, 'value');
 $chartMax = max(1, (float)max($chartValues ?: [0]));
 $chartCount = max(1, count($salesTrend));
@@ -10,17 +30,6 @@ $chartStep = $chartWidth / $chartCount;
 $barWidth = min(22, max(4, $chartStep * 0.62));
 ?>
 <div class="dashboard-overview">
-    <section class="overview-intro" aria-label="Overview summary">
-        <div>
-            <p class="overview-intro-eyebrow">Business snapshot</p>
-            <p class="overview-intro-copy">Inventory health and sales performance at a glance.</p>
-        </div>
-        <p class="overview-date-range">
-            <span>Sales period</span>
-            <strong><?php echo htmlspecialchars($periodStart->format('M j, Y') . ' to ' . $periodEnd->format('M j, Y'), ENT_QUOTES, 'UTF-8'); ?></strong>
-        </p>
-    </section>
-
 <section class="stats" aria-label="Business metrics">
     <article class="stat-card">
         <div class="stat-label">Total products</div>

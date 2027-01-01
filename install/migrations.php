@@ -29,6 +29,10 @@ function migrateSchema(PDO $pdo): array
         $pdo->exec($sql['users.staff_number']);
         $messages[] = 'Added staff_number column to users.';
     }
+    if (!columnExists($pdo, 'users', 'must_change_password')) {
+        $pdo->exec($sql['users.must_change_password']);
+        $messages[] = 'Added must_change_password column to users.';
+    }
     $pdo->exec("UPDATE users SET staff_number = NULL WHERE role <> 'staff'");
     $staffIds = $pdo->query(
         "SELECT id FROM users WHERE role = 'staff' ORDER BY id"

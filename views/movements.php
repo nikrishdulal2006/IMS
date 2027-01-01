@@ -38,7 +38,7 @@ $movements = $movements ?? [];
     <?php if (!$movements): ?>
         <div class="empty-state"><p>No stock movements match these filters.</p></div>
     <?php else: ?>
-        <table class="data-table">
+        <table class="data-table movements-table">
             <thead>
                 <tr>
                     <th>Date</th>
@@ -59,7 +59,7 @@ $movements = $movements ?? [];
                             </a>
                             <span class="cell-desc"><?php echo htmlspecialchars((string)$movement['product_id'], ENT_QUOTES, 'UTF-8'); ?></span>
                         </td>
-                        <td><?php echo htmlspecialchars(ucfirst((string)$movement['type']), ENT_QUOTES, 'UTF-8'); ?></td>
+                        <td class="type-<?php echo htmlspecialchars((string)$movement['type'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars(ucfirst((string)$movement['type']), ENT_QUOTES, 'UTF-8'); ?></td>
                         <td class="numeric"><?php echo (int)$movement['amount']; ?></td>
                         <td class="numeric"><?php echo (int)$movement['balance_after']; ?></td>
                         <td><?php echo htmlspecialchars((string)($movement['note'] ?? ''), ENT_QUOTES, 'UTF-8'); ?></td>

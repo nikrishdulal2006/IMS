@@ -16,7 +16,7 @@ $staffCountLabel = $staffCount === 1 ? 'account' : 'accounts';
     </div>
     <p class="form-hint">
         Username: 3-15 letters and numbers.
-        Password: 8+ characters with uppercase, lowercase, number, and symbol.
+        Password: 8+ characters with uppercase, lowercase, number, and symbol. Admin-set staff passwords are temporary and must be changed at next login.
     </p>
     <form method="POST" action="dashboard.php?view=staff">
         <input type="hidden" name="action" value="staff_create">
@@ -90,7 +90,7 @@ $staffCountLabel = $staffCount === 1 ? 'account' : 'accounts';
                                 </div>
                                 <div class="inline-edit-field">
                                     <label class="edit-label" for="staff-password-edit-<?php echo $sid; ?>">
-                                        New password <span class="edit-optional">(leave blank to keep)</span>
+                                        Temporary password <span class="edit-optional">(leave blank to keep; staff must change it at next login)</span>
                                     </label>
                                     <div class="pw-input-wrap edit-pw-wrap">
                                         <input type="password" name="password"

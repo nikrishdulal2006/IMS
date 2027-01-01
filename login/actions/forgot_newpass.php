@@ -78,10 +78,10 @@ defined('LOGIN_CONTROLLER') || exit;
         } else {
             $stmt =
                 $pdo->prepare(
-                    'SELECT id
+                    "SELECT id
                      FROM users
-                     WHERE id=? AND username=? AND email=?
-                     LIMIT 1'
+                     WHERE id=? AND username=? AND email=? AND role='admin'
+                     LIMIT 1"
                 );
 
             $stmt->execute([

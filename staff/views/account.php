@@ -1,49 +1,30 @@
 <?php defined('DASHBOARD_CONTROLLER') || exit; ?>
 <div class="account-settings">
+    <?php if ($mustChangePassword): ?>
     <section class="form-card">
-        <h2>Recovery email</h2>
-        <p class="form-hint">Choose an email you can access. We will send a code to verify it before saving.</p>
-        <p class="account-email-status">
-            <span>Current email</span>
-            <strong><?php echo $accountEmail !== '' ? htmlspecialchars($accountEmail, ENT_QUOTES, 'UTF-8') : 'Not set'; ?></strong>
-        </p>
-
+        <h2>Change temporary password</h2>
+        <p class="form-hint">Your administrator reset your password. Set a new password to continue using your account.</p>
         <form method="POST" action="Staff_dashboard.php?view=account">
             <?php echo csrfField(); ?>
-            <input type="hidden" name="action" value="account_email_send">
+            <input type="hidden" name="action" value="staff_force_password_change">
             <div class="form-group">
-                <label for="recovery-email">New recovery email</label>
-                <input id="recovery-email" type="email" name="email" maxlength="150" autocomplete="email" required
-                       value="<?php echo htmlspecialchars(is_string($_POST['email'] ?? null) ? $_POST['email'] : '', ENT_QUOTES, 'UTF-8'); ?>">
+                <label for="new-staff-password">New password</label>
+                <input id="new-staff-password" type="password" name="new_password" autocomplete="new-password" required>
             </div>
             <div class="form-group">
-                <label for="recovery-password">Current password</label>
-                <input id="recovery-password" type="password" name="current_password" autocomplete="current-password" required>
+                <label for="confirm-staff-password">Confirm new password</label>
+                <input id="confirm-staff-password" type="password" name="confirm_password" autocomplete="new-password" required>
             </div>
+            <p class="form-hint">Use at least 8 characters with uppercase, lowercase, a number, and a symbol.</p>
             <div class="form-actions">
-                <button class="btn btn-primary" type="submit">Send verification code</button>
+                <button class="btn btn-primary" type="submit">Change password</button>
             </div>
         </form>
     </section>
-
-    <?php if ($pendingEmail): ?>
+    <?php else: ?>
     <section class="form-card">
-        <h2>Verify email</h2>
-        <p class="form-hint">Enter the 6-digit code sent to <?php echo htmlspecialchars($pendingEmail['email'], ENT_QUOTES, 'UTF-8'); ?>. It expires after 2 minutes.</p>
-        <form method="POST" action="Staff_dashboard.php?view=account">
-            <?php echo csrfField(); ?>
-            <input type="hidden" name="action" value="account_email_verify">
-            <div class="form-group">
-                <label for="recovery-code">Verification code</label>
-                <input id="recovery-code" type="text" name="code" pattern="[0-9]{6}" inputmode="numeric"
-                       minlength="6" maxlength="6" autocomplete="one-time-code" required>
-            </div>
-            <div class="form-actions">
-                <button class="btn btn-primary" type="submit">Verify and save</button>
-            </div>
-        </form>
+        <h2>Password reset</h2>
+        <p class="form-hint">Contact your administrator to reset your password.</p>
     </section>
     <?php endif; ?>
-
-    <p class="account-settings-note">If you forget your password later, choose Forgot password on the sign-in page and use this email.</p>
 </div>

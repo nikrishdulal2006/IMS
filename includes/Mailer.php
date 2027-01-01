@@ -1,21 +1,11 @@
 <?php
 function sendOtpMail($email, $otp, $purpose = 'reset')
 {
-    // Admin sender configuration
-    $fromEmail = 'itsnikrish@gmail.com';
-    $fromName = 'IMS Nepal';
     $isVerification = $purpose === 'verify_email';
     $subject = $isVerification ? 'IMS Nepal - Verify recovery email' : 'IMS Nepal - Password Reset OTP';
 
-    $to = trim((string)$email);
-    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
-        error_log('Email sending failed: invalid recipient address.');
-        return false;
-    }
-
     $safeOtp = htmlspecialchars((string)$otp, ENT_QUOTES, 'UTF-8');
 
-    // HTML email body
     $htmlBody = '<div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f8fafc; border-radius: 10px;">
         <h2 style="color: #0f172a;">IMS Nepal</h2>
         <p>' . ($isVerification ? 'Your recovery email verification code is:' : 'Your password reset code is:') . '</p>
@@ -23,8 +13,34 @@ function sendOtpMail($email, $otp, $purpose = 'reset')
         <p>This OTP is valid for <strong>2 minutes</strong>.</p>
     </div>';
 
-    // Plain text body
     $textBody = "IMS Nepal\n\n" . ($isVerification ? 'Recovery email verification code' : 'Password reset code') . ": $otp\n\nValid for 2 minutes.";
+
+    return sendImsMail($email, $subject, $htmlBody, $textBody);
+}
+
+function sendStaffPasswordResetRequestMail($email, string $username): bool
+{
+    $safeUsername = htmlspecialchars($username, ENT_QUOTES, 'UTF-8');
+    $htmlBody = '<div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; padding: 30px; background: #f8fafc; border-radius: 10px;">
+        <h2 style="color: #0f172a;">IMS Nepal</h2>
+        <p>A staff member requested a password reset.</p>
+        <p>Username: <strong>' . $safeUsername . '</strong></p>
+        <p>Review the request and, if approved, set a temporary password in Staff Management.</p>
+    </div>';
+    $textBody = "IMS Nepal\n\nA staff member requested a password reset.\nUsername: $username\n\nReview the request and, if approved, set a temporary password in Staff Management.";
+
+    return sendImsMail($email, 'IMS Nepal - Staff password reset request', $htmlBody, $textBody);
+}
+
+function sendImsMail($email, string $subject, string $htmlBody, string $textBody): bool
+{
+    $fromEmail = 'itsnikrish@gmail.com';
+    $fromName = 'IMS Nepal';
+    $to = trim((string)$email);
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        error_log('Email sending failed: invalid recipient address.');
+        return false;
+    }
 
     $boundary = '----=_Part_' . bin2hex(random_bytes(16));
     $headers = [

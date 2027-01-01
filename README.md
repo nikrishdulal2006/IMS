@@ -64,8 +64,10 @@ The SQL files under `sql/` are for database administration only:
 
 The application does not run schema scripts or migrations automatically. Review and back up the target database before applying a migration. Do not run installer utilities against a database containing business data without first reviewing their effects.
 
+For an existing database, apply the `[users.must_change_password]` statement from `03_migrations.sql` before deploying staff temporary-password enforcement.
+
 ## Validation and limitations
 
 There is no automated test suite. PHP syntax can be checked with `php -l` on changed PHP files; JavaScript syntax can be checked with `node --check` on changed scripts. Test administrator and staff workflows with non-production accounts before using the system for live records.
 
-Email recovery depends on the local mail relay. Each sale contains one product. The administrator manages staff accounts and product catalog changes; staff can review inventory and record sales.
+Email recovery depends on the local mail relay. Admins can recover their passwords with an email OTP; staff password resets are handled by an admin, and staff must replace the temporary password at their next login. Each sale contains one product. The administrator manages staff accounts and product catalog changes; staff can review inventory and record sales.
