@@ -34,14 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'forgot_email' => 'forgot_email',
         'forgot_otp' => 'forgot_otp',
         'forgot_newpass' => 'forgot_newpass',
-        'staff_access' => 'staff_access',
         'authenticate' => 'authenticate',
     ];
 
     if ($mode === 'forgot') {
         $action = 'forgot_' . $resetStage;
-    } elseif ($mode === 'staff_access') {
-        $action = 'staff_access';
     } else {
         $action = 'authenticate';
     }

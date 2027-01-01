@@ -17,14 +17,13 @@ The project uses server-rendered PHP, HTML, CSS, and vanilla JavaScript. No Comp
 2. Start Apache and MySQL/MariaDB.
 3. Configure the connection in `config/connector.php`.
 4. Ensure the `ims` database and an administrator account have already been created. Normal page requests do not create or reset the database.
-5. Open the project root (for example, `http://localhost/IMS/`) to go directly to sign-in. Successful sign-ins go to the dashboard for the account's role.
+5. Open the project root (for example, `http://localhost/IMS/`) to go directly to sign-in. A compact, read-only overview is also available at `http://localhost/IMS/landing/`. Successful sign-ins go to the dashboard for the account's role.
 
 ## Accounts
 
 - Administrators create, update, and remove staff accounts from Staff management.
 - Public account registration is disabled.
-- Administrators can reset their own password by receiving a code at their account email. Staff request access from an administrator by email; staff do not receive reset codes.
-- Staff can save a contact email from Account settings using their current password.
+- Password recovery remains available from the sign-in page and requires the account email and a working PHP sendmail-compatible relay.
 - Keep database credentials and mail relay settings private; use a dedicated database account outside a local development machine.
 
 ## Existing business rules
@@ -44,6 +43,7 @@ css/                Shared design tokens, application, login, and error styles
 dashboard/          Administrator routing, queries, and actions
 errors/             Application error pages
 includes/           Authentication, shared helpers, icons, and invoices
+landing/            Compact read-only product overview
 login/              Sign-in and password-recovery handlers and views
 sql/                Database schema, relationships, and manual migrations
 staff/              Staff workspace views and navigation

@@ -5,19 +5,6 @@
  */
 defined('LOGIN_CONTROLLER') || exit;
 
-function resetAccountIsAdmin(PDO $pdo, int $userId, string $username, string $email): bool
-{
-    $stmt = $pdo->prepare(
-        "SELECT id
-         FROM users
-         WHERE id=? AND username=? AND email=? AND role='admin'
-         LIMIT 1"
-    );
-    $stmt->execute([$userId, $username, $email]);
-
-    return (bool)$stmt->fetchColumn();
-}
-
         $username =
             $_SESSION[
                 'reset_username'
@@ -56,18 +43,6 @@ function resetAccountIsAdmin(PDO $pdo, int $userId, string $username, string $em
         } elseif (
             ($_SESSION['reset_stage'] ?? '') !== 'otp'
         ) {
-
-            $errorMessage =
-                'Password reset session expired. Start again.';
-            unset(
-                $_SESSION['reset_username'],
-                $_SESSION['reset_user_id'],
-                $_SESSION['reset_email'],
-                $_SESSION['reset_stage']
-            );
-            $resetStage =
-                'email';
-        } elseif (!resetAccountIsAdmin($pdo, (int)$userId, $username, $email)) {
 
             $errorMessage =
                 'Password reset session expired. Start again.';
