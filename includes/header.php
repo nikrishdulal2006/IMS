@@ -2,12 +2,25 @@
 /**
  * includes/header.php
  * Shared administrator application shell.
+ *
+ * The overview receives its reporting period from dashboard/stats.php.
+ * @var DateTimeImmutable $periodStart
+ * @var DateTimeImmutable $periodEnd
+ * @var array<string, string> $periodLabels
+ * @var string $period
  */
+if (!defined('DASHBOARD_CONTROLLER')) {
+    http_response_code(403);
+    exit('Direct access not allowed.');
+}
+
 require_once __DIR__ . '/ui.php';
 
 $pageTitle = $pageTitle ?? 'Dashboard';
 $pageSub = $pageSub ?? [];
 $view = $view ?? 'list';
+$stockFilter = $stockFilter ?? 'all';
+$lowStockCount = $lowStockCount ?? 0;
 $unreadNotifications = $unreadNotifications ?? 0;
 $username = (string)($_SESSION['username'] ?? 'Administrator');
 $initial = strtoupper(substr($username, 0, 1));
