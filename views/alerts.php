@@ -2,7 +2,9 @@
 /**
  * views/alerts.php - System alerts (renamed from Notifications)
  *
- * Requires: $sortedNotifications, $unreadNotifications
+ * Notification data supplied by dashboard/stats.php.
+ * @var array $sortedNotifications
+ * @var int $unreadNotifications
  */
 ?>
 
@@ -11,7 +13,7 @@
 <div class="toolbar">
     <div class="alert-actions">
         <?php if ((int)$unreadNotifications > 0): ?>
-        <form method="POST" action="dashboard.php?view=notifications">
+        <form method="POST" action="dashboard.php?view=notifications" data-ajax>
             <?php echo csrfField(); ?>
             <button type="submit" name="action" value="mark_all_read"
                     class="btn btn-secondary">
@@ -67,7 +69,7 @@
                     <?php endif; ?>
                     <div class="alert-card-actions">
                         <?php if ($unread): ?>
-                            <form method="POST">
+                            <form method="POST" data-ajax>
                                 <?php echo csrfField(); ?>
                                 <input type="hidden" name="action" value="mark_read">
                                 <input type="hidden" name="id" value="<?php echo (int)$n['id']; ?>">

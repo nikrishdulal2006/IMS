@@ -54,8 +54,9 @@ $navigationGroups = [
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=5">
     <link rel="stylesheet" href="css/app.css?v=25">
-    <link rel="stylesheet" href="css/workspace.css?v=6">
+    <link rel="stylesheet" href="css/workspace.css?v=7">
     <script src="assets/js/dashboard.js?v=11" defer></script>
+    <script src="assets/js/dashboard-ajax.js?v=1" defer></script>
 </head>
 <body>
 <div class="app">
@@ -110,7 +111,7 @@ $navigationGroups = [
         </div>
     </aside>
 
-    <main class="main">
+    <main class="main" data-view="<?php echo htmlspecialchars($view, ENT_QUOTES, 'UTF-8'); ?>">
         <header class="topbar">
             <div class="page-heading">
                 <button type="button" class="mobile-menu-toggle" data-sidebar-toggle

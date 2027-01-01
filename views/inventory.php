@@ -46,7 +46,7 @@ if (empty($detailProduct)) {
 <div class="toolbar">
     <a href="dashboard.php?view=edit&id=<?php echo (int)$detailProduct['id']; ?>"
        class="btn btn-secondary">Edit Product</a>
-    <form class="stock-adjust-form" method="POST" action="dashboard.php?view=inventory&amp;id=<?php echo (int)$detailProduct['id']; ?>">
+    <form class="stock-adjust-form" method="POST" data-ajax action="dashboard.php?view=inventory&amp;id=<?php echo (int)$detailProduct['id']; ?>">
         <input type="hidden" name="action" value="stock_in">
         <input type="hidden" name="id" value="<?php echo (int)$detailProduct['id']; ?>">
         <input type="hidden" name="return_view" value="inventory">
@@ -55,7 +55,7 @@ if (empty($detailProduct)) {
         <input id="stock-in-amount" type="number" name="amount" min="1" step="1" required placeholder="Add quantity">
         <button type="submit" class="btn btn-secondary">Stock in</button>
     </form>
-    <form class="stock-adjust-form" method="POST" action="dashboard.php?view=inventory&amp;id=<?php echo (int)$detailProduct['id']; ?>"
+    <form class="stock-adjust-form" method="POST" data-ajax action="dashboard.php?view=inventory&amp;id=<?php echo (int)$detailProduct['id']; ?>"
           data-confirm="Remove this quantity from available stock?">
         <input type="hidden" name="action" value="stock_out">
         <input type="hidden" name="id" value="<?php echo (int)$detailProduct['id']; ?>">

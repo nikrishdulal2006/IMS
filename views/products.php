@@ -20,9 +20,10 @@ $stockFilter = $stockFilter ?? 'all';
 ?>
 
 <div class="toolbar">
-    <form class="search-form" method="GET" action="dashboard.php">
+    <form class="search-form" method="GET" action="dashboard.php" role="search">
         <input type="hidden" name="view" value="list">
-        <input type="search" name="q"
+        <label class="sr-only" for="product-search">Search products</label>
+        <input id="product-search" type="search" name="q"
                placeholder="Search products..."
                value="<?php echo htmlspecialchars($search, ENT_QUOTES, 'UTF-8'); ?>">
         <label class="sr-only" for="product-stock-filter">Stock level</label>
@@ -72,23 +73,6 @@ $stockFilter = $stockFilter ?? 'all';
                 <a href="dashboard.php?view=add" class="btn btn-primary">Add Your First Product</a>
             <?php endif; ?>
         </div>
-
-        <?php if ($productTotalPages > 1): ?>
-            <?php
-            $productPageQuery = $_GET;
-            unset($productPageQuery['product_page']);
-            $productPageUrl = 'dashboard.php?' . http_build_query($productPageQuery);
-            ?>
-            <nav class="pagination" aria-label="Product pages">
-                <?php if ($productPage > 1): ?>
-                    <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($productPageUrl . '&product_page=' . ($productPage - 1), ENT_QUOTES, 'UTF-8'); ?>">Previous</a>
-                <?php endif; ?>
-                <span>Page <?php echo $productPage; ?> of <?php echo $productTotalPages; ?></span>
-                <?php if ($productPage < $productTotalPages): ?>
-                    <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($productPageUrl . '&product_page=' . ($productPage + 1), ENT_QUOTES, 'UTF-8'); ?>">Next</a>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
     <?php else: ?>
         <table class="data-table products-table" aria-label="Products">
             <thead>
@@ -160,3 +144,20 @@ $stockFilter = $stockFilter ?? 'all';
         </table>
     <?php endif; ?>
 </div>
+
+<?php if ($productTotalPages > 1): ?>
+    <?php
+    $productPageQuery = $_GET;
+    unset($productPageQuery['product_page']);
+    $productPageUrl = 'dashboard.php?' . http_build_query($productPageQuery);
+    ?>
+    <nav class="pagination" aria-label="Product pages">
+        <?php if ($productPage > 1): ?>
+            <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($productPageUrl . '&product_page=' . ($productPage - 1), ENT_QUOTES, 'UTF-8'); ?>">Previous</a>
+        <?php endif; ?>
+        <span>Page <?php echo $productPage; ?> of <?php echo $productTotalPages; ?></span>
+        <?php if ($productPage < $productTotalPages): ?>
+            <a class="btn btn-secondary btn-sm" href="<?php echo htmlspecialchars($productPageUrl . '&product_page=' . ($productPage + 1), ENT_QUOTES, 'UTF-8'); ?>">Next</a>
+        <?php endif; ?>
+    </nav>
+<?php endif; ?>
