@@ -9,6 +9,18 @@ $chartHeight = 160;
 $chartStep = $chartWidth / $chartCount;
 $barWidth = min(22, max(4, $chartStep * 0.62));
 ?>
+<div class="dashboard-overview">
+    <section class="overview-intro" aria-label="Overview summary">
+        <div>
+            <p class="overview-intro-eyebrow">Business snapshot</p>
+            <p class="overview-intro-copy">Inventory health and sales performance at a glance.</p>
+        </div>
+        <p class="overview-date-range">
+            <span>Sales period</span>
+            <strong><?php echo htmlspecialchars($periodStart->format('M j, Y') . ' to ' . $periodEnd->format('M j, Y'), ENT_QUOTES, 'UTF-8'); ?></strong>
+        </p>
+    </section>
+
 <section class="stats" aria-label="Business metrics">
     <article class="stat-card">
         <div class="stat-label">Total products</div>
@@ -151,3 +163,4 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
         <?php endif; ?>
     </article>
 </section>
+</div>

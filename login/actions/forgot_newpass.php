@@ -78,10 +78,10 @@ defined('LOGIN_CONTROLLER') || exit;
         } else {
             $stmt =
                 $pdo->prepare(
-                    'SELECT id
+                    "SELECT id
                      FROM users
-                     WHERE id=? AND username=? AND email=?
-                     LIMIT 1'
+                     WHERE id=? AND username=? AND email=? AND role='admin'
+                     LIMIT 1"
                 );
 
             $stmt->execute([
@@ -107,9 +107,9 @@ defined('LOGIN_CONTROLLER') || exit;
                     );
                 $stmt =
                     $pdo->prepare(
-                        'UPDATE users
+                        "UPDATE users
                          SET password_hash=?
-                         WHERE id=? AND username=? AND email=?'
+                         WHERE id=? AND username=? AND email=? AND role='admin'"
                     );
                 $stmt->execute([
                     $hash,

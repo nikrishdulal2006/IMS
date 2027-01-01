@@ -78,7 +78,7 @@ CREATE TABLE IF NOT EXISTS notifications (
     KEY idx_notifications_product (product_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- one-time OTP codes for password reset (email + login)
+-- one-time codes for administrator password resets
 CREATE TABLE IF NOT EXISTS otps (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     email VARCHAR(150) NOT NULL,

@@ -20,7 +20,8 @@ $successMessage = '';
 
 $allowedModes = [
     'login',
-    'forgot'
+    'forgot',
+    'staff_access'
 ];
 
 $mode = in_array(
@@ -30,6 +31,14 @@ $mode = in_array(
 )
     ? $_GET['action']
     : 'login';
+if ($mode === 'staff_access') {
+    unset(
+        $_SESSION['reset_username'],
+        $_SESSION['reset_user_id'],
+        $_SESSION['reset_email'],
+        $_SESSION['reset_stage']
+    );
+}
 if (
     $mode === 'forgot' &&
     isset($_GET['restart'])

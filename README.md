@@ -23,7 +23,8 @@ The project uses server-rendered PHP, HTML, CSS, and vanilla JavaScript. No Comp
 
 - Administrators create, update, and remove staff accounts from Staff management.
 - Public account registration is disabled.
-- Password recovery remains available from the sign-in page and requires the account email and a working PHP sendmail-compatible relay.
+- Administrators can reset their own password by receiving a code at their account email. Staff request access from an administrator by email; staff do not receive reset codes.
+- Staff can save a contact email from Account settings using their current password.
 - Keep database credentials and mail relay settings private; use a dedicated database account outside a local development machine.
 
 ## Existing business rules

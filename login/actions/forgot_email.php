@@ -1,25 +1,25 @@
 <?php
 /**
- * login/actions/forgot_email.php - POST handler: forgot step 1 - username + email, send OTP.
- * Extracted verbatim from the original login.php (lines 245-365).
+ * Admin reset-code request. Legacy staff submissions become access requests.
  */
 defined('LOGIN_CONTROLLER') || exit;
+require_once __DIR__ . '/../staff_access_request.php';
 
         $username =
-            trim(
-                $_POST['username'] ?? ''
-            );
+            is_string($_POST['username'] ?? null) ? trim($_POST['username']) : '';
 
         $email =
-            trim(
-                $_POST['email'] ?? ''
-            );
+            is_string($_POST['email'] ?? null) ? trim($_POST['email']) : '';
         if (
             $username === ''
         ) {
 
             $errorMessage =
                 'Username is required.';
+        } elseif (
+            strlen($username) > 15
+        ) {
+            $errorMessage = 'Username is too long.';
         } elseif (
             $email === ''
         ) {
@@ -28,7 +28,7 @@ defined('LOGIN_CONTROLLER') || exit;
                 'Email is required.';
 
         } elseif (
-            !filter_var(
+            strlen($email) > 150 || !filter_var(
                 $email,
                 FILTER_VALIDATE_EMAIL
             )
@@ -41,7 +41,8 @@ defined('LOGIN_CONTROLLER') || exit;
             $stmt = $pdo->prepare(
                 'SELECT
                     id,
-                    username
+                    username,
+                    role
                  FROM users
                  WHERE username=? AND email=?
                  LIMIT 1'
@@ -57,9 +58,37 @@ defined('LOGIN_CONTROLLER') || exit;
             if (
                 !$user
             ) {
+                $staffStmt = $pdo->prepare(
+                    "SELECT username FROM users WHERE username=? AND role='staff' LIMIT 1"
+                );
+                $staffStmt->execute([$username]);
+                $staffUsername = $staffStmt->fetchColumn();
+                if ($staffUsername !== false) {
+                    $mode = 'staff_access';
+                    setStaffAccessRequestMessage(
+                        notifyAdminsOfStaffAccess($pdo, $staffUsername, $email),
+                        $successMessage,
+                        $errorMessage
+                    );
+                } else {
+                    $errorMessage = 'Admin username or recovery email did not match.';
+                }
+            } elseif (
+                $user['role'] === 'staff'
+            ) {
+                $mode = 'staff_access';
+                setStaffAccessRequestMessage(
+                    notifyAdminsOfStaffAccess($pdo, $user['username'], $email),
+                    $successMessage,
+                    $errorMessage
+                );
+
+            } elseif (
+                $user['role'] !== 'admin'
+            ) {
 
                 $errorMessage =
-                    'Username or email did not match.';
+                    'Admin username or recovery email did not match.';
 
             } else {
                 $otp =
@@ -121,7 +150,7 @@ defined('LOGIN_CONTROLLER') || exit;
                     $resetStage =
                         'otp';
                     $successMessage =
-                        'OTP sent successfully. Check your email.';
+                        'Reset code sent to your admin email.';
 
                 } else {
 
