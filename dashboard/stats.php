@@ -38,6 +38,8 @@ $pageTitles = [
     'staff' => 'Staff management',
 ];
 
+$stockFilter = $stockFilter ?? 'all';
+
 $pageTitle = $view === 'list' && $stockFilter === 'low'
     ? 'Low stock'
     : ($pageTitles[$view] ?? 'Dashboard');

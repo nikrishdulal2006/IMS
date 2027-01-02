@@ -3,10 +3,34 @@ defined('DASHBOARD_CONTROLLER') || exit;
 
 $accountId = (int)($_SESSION['user_id'] ?? 0);
 $accountStatement = $pdo->prepare(
-    "SELECT id FROM users WHERE id=? AND role='staff' LIMIT 1"
+    "SELECT id, username, email, staff_number, created_at, updated_at, must_change_password
+     FROM users WHERE id=? AND role='staff' LIMIT 1"
 );
 $accountStatement->execute([$accountId]);
 $accountUser = $accountStatement->fetch(PDO::FETCH_ASSOC);
+$mustChangePassword = $accountUser
+    ? (bool)$accountUser['must_change_password']
+    : $mustChangePassword;
+
+if ($accountUser) {
+    $accountSalesStatement = $pdo->prepare(
+        'SELECT COUNT(*) AS transactions, COALESCE(SUM(total), 0) AS revenue,
+                COALESCE(SUM(quantity), 0) AS units
+         FROM sales WHERE staff_name=?'
+    );
+    $accountSalesStatement->execute([$accountUser['username']]);
+    $accountSales = $accountSalesStatement->fetch(PDO::FETCH_ASSOC);
+
+    $accountLastSaleStatement = $pdo->prepare(
+        'SELECT bill_no, sale_date, total
+         FROM sales WHERE staff_name=? ORDER BY created_at DESC, id DESC LIMIT 1'
+    );
+    $accountLastSaleStatement->execute([$accountUser['username']]);
+    $accountLastSale = $accountLastSaleStatement->fetch(PDO::FETCH_ASSOC);
+} else {
+    $accountSales = ['transactions' => 0, 'units' => 0, 'revenue' => 0];
+    $accountLastSale = false;
+}
 
 unset($_SESSION['staff_recovery_email']);
 

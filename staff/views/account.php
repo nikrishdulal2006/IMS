@@ -1,5 +1,47 @@
 <?php defined('DASHBOARD_CONTROLLER') || exit; ?>
 <div class="account-settings">
+    <section class="overview-panel">
+        <div class="overview-panel-heading">
+            <div>
+                <h2>Account details</h2>
+                <p>Your staff account information</p>
+            </div>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <tbody>
+                    <tr><th>Username</th><td><?php echo $accountUser ? htmlspecialchars((string)$accountUser['username'], ENT_QUOTES, 'UTF-8') : 'Unavailable'; ?></td></tr>
+                    <tr><th>Staff number</th><td><?php echo $accountUser && $accountUser['staff_number'] !== null ? htmlspecialchars((string)$accountUser['staff_number'], ENT_QUOTES, 'UTF-8') : 'Not assigned'; ?></td></tr>
+                    <tr><th>Email</th><td><?php echo $accountUser && $accountUser['email'] ? htmlspecialchars((string)$accountUser['email'], ENT_QUOTES, 'UTF-8') : 'Not set'; ?></td></tr>
+                    <tr><th>Member since</th><td><?php echo $accountUser ? htmlspecialchars((string)$accountUser['created_at'], ENT_QUOTES, 'UTF-8') : 'Unavailable'; ?></td></tr>
+                    <tr><th>Account status</th><td><?php echo $mustChangePassword ? 'Password change required' : 'Active'; ?></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="stats staff-stats" aria-label="Account sales summary">
+        <article class="stat-card">
+            <div class="stat-label">All-time sales</div>
+            <div class="stat-value">Rs. <?php echo number_format((float)$accountSales['revenue'], 2); ?></div>
+            <div class="stat-footnote"><?php echo number_format((int)$accountSales['transactions']); ?> bills</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-label">Units recorded</div>
+            <div class="stat-value"><?php echo number_format((int)$accountSales['units']); ?></div>
+            <div class="stat-footnote">Across all sales</div>
+        </article>
+        <article class="stat-card">
+            <div class="stat-label">Last sale</div>
+            <div class="stat-value"><?php echo $accountLastSale ? htmlspecialchars((string)$accountLastSale['bill_no'], ENT_QUOTES, 'UTF-8') : 'None'; ?></div>
+            <div class="stat-footnote">
+                <?php echo $accountLastSale
+                    ? htmlspecialchars((string)$accountLastSale['sale_date'], ENT_QUOTES, 'UTF-8') . ' · Rs. ' . number_format((float)$accountLastSale['total'], 2)
+                    : 'No transactions yet'; ?>
+            </div>
+        </article>
+    </section>
+
     <?php if ($mustChangePassword): ?>
     <section class="form-card">
         <h2>Change temporary password</h2>

@@ -35,8 +35,7 @@
   font-size: 13px;
 }
 
-/* Keep both sale shortcuts, giving precedence to the local task. */
-.main:has(.form-card, .toolbar-right .btn, .sales-summary-page, .stock-adjust-form) .topbar-cta,
+/* Keep the secondary action in an empty panel understated. */
 .empty-state .btn-primary {
   background: var(--surface);
   border-color: var(--border-strong);
@@ -45,9 +44,30 @@
 
 .main .topbar-cta:hover,
 .empty-state .btn-primary:hover {
+  color: var(--on-accent-hover);
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+
+:root[data-theme="dark"] .main .topbar-cta,
+:root[data-theme="dark"] .sale-entry-card button[type="submit"] {
   color: var(--on-accent);
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--highlight);
+  border-color: var(--highlight);
+}
+
+:root[data-theme="dark"] .main .topbar-cta:hover,
+:root[data-theme="dark"] .sale-entry-card button[type="submit"]:hover {
+  background: var(--highlight-hover);
+  border-color: var(--highlight-hover);
+}
+
+:root[data-theme="dark"] .chart-bar {
+  fill: var(--highlight);
+}
+
+:root[data-theme="dark"] .badge-read {
+  color: var(--success);
 }
 
 .toolbar-right .btn-secondary:not([data-print]),
@@ -329,14 +349,15 @@
 }
 
 .sales-filter-actions [type="submit"] {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--action-bg);
+  border-color: var(--action-border);
   color: var(--on-accent);
 }
 
 .sales-filter-actions [type="submit"]:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  color: var(--on-accent-hover);
+  background: var(--action-hover);
+  border-color: var(--action-hover);
 }
 
 .sales-summary-empty {
@@ -435,7 +456,7 @@
 }
 
 .account-settings {
-  max-width: 560px;
+  max-width: 900px;
 }
 
 .account-settings .form-group + .form-group {
@@ -831,10 +852,11 @@
     --bg: #fff;
     --surface: #fff;
     --surface-muted: #f3f3f3;
-    --fg: #000;
-    --fg-muted: #333;
+    --fg: #1F2937;
+    --fg-muted: #4B5563;
     --border: #ccc;
-    --accent: #000;
+    --accent: #1F2937;
+    --heading: #1F2937;
   }
 
   .sidebar,
@@ -863,6 +885,19 @@
   .table-wrap {
     overflow: visible;
     border: 0;
+  }
+
+  .topbar {
+    padding: 0;
+    background: transparent;
+  }
+
+  .page-heading h1 {
+    color: var(--fg);
+  }
+
+  :root[data-theme="dark"] .topbar {
+    background: transparent;
   }
 
   .data-table :is(th, td) {
