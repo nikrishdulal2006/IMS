@@ -1,4 +1,13 @@
-<?php defined('DASHBOARD_CONTROLLER') || exit; ?>
+<?php
+defined('DASHBOARD_CONTROLLER') || exit;
+
+/**
+ * @var array|false $accountUser
+ * @var bool $mustChangePassword
+ * @var array $accountSales
+ * @var array|false $accountLastSale
+ */
+?>
 <div class="account-settings">
     <section class="overview-panel">
         <div class="overview-panel-heading">
