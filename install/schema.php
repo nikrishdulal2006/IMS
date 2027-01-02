@@ -1,8 +1,7 @@
 <?php
 /**
  * install/schema.php - table creation. The DDL lives in sql/01_schema.sql;
- * this file only executes it. Included by install.php (which defines
- * INSTALL_APP). Do not open directly.
+ * this file only executes it. Loaded by install/bootstrap.php.
  */
 
 if (!defined('INSTALL_APP')) {

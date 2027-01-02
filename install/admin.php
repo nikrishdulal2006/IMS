@@ -1,30 +1,29 @@
 <?php
-/**
- * install/admin.php - default admin account creation/reset.
- * Included by install.php (which defines INSTALL_APP). Do not open directly.
- */
+defined('INSTALL_APP') || exit;
 
-if (!defined('INSTALL_APP')) {
-    http_response_code(403);
-    exit('Direct access not allowed.');
-}
-
-function ensureAdmin(PDO $pdo, string $email): array
+// Called under the database setup lock. Existing accounts are never updated.
+function createInitialAdmin(PDO $pdo): bool
 {
-    $hash = password_hash('Password123$', PASSWORD_DEFAULT);
-    $stmt = $pdo->prepare('SELECT id FROM users WHERE username = ?');
-    $stmt->execute(['admin']);
-
-    $messages = [];
-    if ($stmt->fetch()) {
-        $pdo->prepare("UPDATE users SET password_hash = ?, role = 'admin', email = ? WHERE username = 'admin'")
-            ->execute([$hash, $email]);
-        $messages[] = 'Admin password reset to Password123$';
-    } else {
-        $pdo->prepare("INSERT INTO users (username, email, password_hash, role) VALUES ('admin', ?, ?, 'admin')")
-            ->execute([$email, $hash]);
-        $messages[] = 'Admin created: admin / Password123$';
+    if ($pdo->query('SELECT 1 FROM users LIMIT 1')->fetchColumn()) {
+        return false;
     }
-    $messages[] = "Admin email set to $email.";
-    return $messages;
+
+    $file = getenv('IMS_ADMIN_FILE') ?: dirname(__DIR__, 3) . '/private/ims/initial-admin.json';
+    if (!is_readable($file)) {
+        throw new RuntimeException('The private IMS administrator configuration is missing or unreadable.');
+    }
+    $admin = json_decode(file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
+    $email = $admin['email'] ?? '';
+    $hash = $admin['password_hash'] ?? '';
+    if (!is_string($email) || !filter_var($email, FILTER_VALIDATE_EMAIL)
+        || !is_string($hash) || empty(password_get_info($hash)['algo'])) {
+        throw new RuntimeException('Invalid IMS administrator email or password hash.');
+    }
+
+    $insert = $pdo->prepare(
+        "INSERT INTO users (username, email, password_hash, role)
+         SELECT 'admin', ?, ?, 'admin' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM users)"
+    );
+    $insert->execute([$email, $hash]);
+    return $insert->rowCount() === 1;
 }

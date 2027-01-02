@@ -4,7 +4,7 @@
     const main = document.querySelector('main[data-view]');
     if (!main || !window.fetch || !window.AbortController || typeof initializeToastMessages !== 'function') return;
 
-    const filters = 'form.search-form, form.dashboard-filter';
+    const filters = 'form.search-form';
     const hasFilters = main.querySelector(filters + ', .pagination');
     if (!hasFilters && !main.querySelector('form[data-ajax]')) return;
 
@@ -35,7 +35,7 @@
     }
 
     // Keep the theme and menu controls mounted. Use PHP's markup for counts,
-    // dates, active navigation, validation messages and the filtered rows.
+    // active navigation, validation messages and the filtered rows.
     function render(page, next, typing) {
         const active = document.activeElement;
         const focusId = main.contains(active) ? active.id : '';
@@ -51,9 +51,6 @@
             const replacement = page.querySelector(selector);
             if (current && replacement && !current.isEqualNode(replacement)) current.replaceWith(replacement);
         }
-
-        const period = main.querySelector('#overview-period');
-        if (period) period.value = next.querySelector('#overview-period').value;
 
         // Keep the actual input (including its selection and mobile keyboard)
         // while the user types. Only the Clear link changes inside this form.
@@ -75,7 +72,7 @@
         initializePrintActions();
         initializeToastMessages();
         if (focusId && !active.isConnected) document.getElementById(focusId)?.focus({ preventScroll: true });
-        const result = main.querySelector('.table-result-count, .overview-date-range');
+        const result = main.querySelector('.table-result-count');
         status.className = 'sr-only';
         status.textContent = main.querySelector('.msg') ? '' : (result?.textContent.trim() || 'Updated.');
     }
@@ -174,7 +171,7 @@
 
     main.addEventListener('input', event => {
         const input = event.target;
-        if (!input.matches('.search-form input, .search-form select, .dashboard-filter select')) return;
+        if (!input.matches('.search-form input, .search-form select')) return;
         cancelSearch();
         if (input.type === 'search' && !event.isComposing) {
             debounce = setTimeout(() => refresh(filterUrl(input.form), 'typing'), 300);
@@ -183,7 +180,7 @@
 
     main.addEventListener('change', event => {
         const select = event.target;
-        if (select.matches('.dashboard-filter select, .search-form[role="search"] select')) {
+        if (select.matches('.search-form[role="search"] select')) {
             refresh(filterUrl(select.form), 'filter');
         }
     });

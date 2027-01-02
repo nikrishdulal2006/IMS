@@ -2,12 +2,6 @@
 /**
  * includes/header.php
  * Shared administrator application shell.
- *
- * The overview receives its reporting period from dashboard/stats.php.
- * @var DateTimeImmutable $periodStart
- * @var DateTimeImmutable $periodEnd
- * @var array<string, string> $periodLabels
- * @var string $period
  */
 if (!defined('DASHBOARD_CONTROLLER')) {
     http_response_code(403);
@@ -53,10 +47,10 @@ $navigationGroups = [
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?> | IMS Nepal</title>
     <script src="assets/js/theme.js?v=1"></script>
     <link rel="stylesheet" href="css/tokens.css?v=5">
-    <link rel="stylesheet" href="css/app.css?v=25">
-    <link rel="stylesheet" href="css/workspace.css?v=7">
-    <script src="assets/js/dashboard.js?v=11" defer></script>
-    <script src="assets/js/dashboard-ajax.js?v=1" defer></script>
+    <link rel="stylesheet" href="css/app.css?v=26">
+    <link rel="stylesheet" href="css/workspace.css?v=8">
+    <script src="assets/js/dashboard.js?v=13" defer></script>
+    <script src="assets/js/dashboard-ajax.js?v=2" defer></script>
 </head>
 <body>
 <div class="app">
@@ -120,27 +114,9 @@ $navigationGroups = [
                 </button>
                 <div class="page-heading-copy">
                     <h1><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></h1>
-                    <?php if ($view === 'overview'): ?>
-                        <p class="overview-date-range"><?php echo htmlspecialchars($periodStart->format('M j, Y') . ' to ' . $periodEnd->format('M j, Y'), ENT_QUOTES, 'UTF-8'); ?></p>
-                    <?php endif; ?>
                 </div>
             </div>
             <div class="topbar-actions">
-                <?php if ($view === 'overview'): ?>
-                    <form class="dashboard-filter" method="GET" action="dashboard.php">
-                        <input type="hidden" name="view" value="overview">
-                        <label for="overview-period">Sales period</label>
-                        <select id="overview-period" name="period">
-                            <?php foreach ($periodLabels as $value => $label): ?>
-                                <option value="<?php echo htmlspecialchars($value, ENT_QUOTES, 'UTF-8'); ?>"
-                                    <?php echo $period === $value ? 'selected' : ''; ?>>
-                                    <?php echo htmlspecialchars($label, ENT_QUOTES, 'UTF-8'); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <button class="btn btn-secondary btn-sm" type="submit">Apply</button>
-                    </form>
-                <?php endif; ?>
                 <?php if ($view !== 'sale_add'): ?>
                     <a class="btn btn-primary topbar-cta" href="dashboard.php?view=sale_add" aria-label="Record a sale"><?php echo uiIcon('plus'); ?> <span>Record sale</span></a>
                 <?php endif; ?>

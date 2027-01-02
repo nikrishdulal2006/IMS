@@ -29,18 +29,41 @@ function getSale($pdo, $id) {
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
-function getCustomers(PDO $pdo): array {
-    return $pdo->query(
-        "SELECT s.customer_name, s.customer_phone
-         FROM sales s
-         INNER JOIN (
-             SELECT customer_name, MAX(id) AS latest_sale_id
-             FROM sales
-             WHERE customer_name <> '' AND customer_name <> 'Walk-in Customer'
-             GROUP BY customer_name
-         ) latest ON latest.latest_sale_id = s.id
-         ORDER BY s.customer_name"
-    )->fetchAll(PDO::FETCH_ASSOC);
+// Called after each dashboard's access checks, before loading the sale form.
+function handleCustomerSearch(PDO $pdo): void
+{
+    if ($_SERVER['REQUEST_METHOD'] !== 'GET' || ($_GET['view'] ?? '') !== 'sale_add'
+        || !isset($_GET['customer_search'])) {
+        return;
+    }
+
+    header('Content-Type: application/json; charset=utf-8');
+    $query = is_string($_GET['customer_search']) ? trim($_GET['customer_search']) : '';
+    if (!preg_match('/^\p{L}[\p{L}\p{M} ]{0,119}$/uD', $query)) {
+        exit('[]');
+    }
+
+    $statement = $pdo->prepare(
+        "SELECT customer_name AS name, COALESCE(TRIM(customer_phone), '') AS phone
+         FROM sales
+         WHERE customer_name <> 'Walk-in Customer' AND LOCATE(?, customer_name) > 0
+         GROUP BY customer_name, phone
+         ORDER BY (customer_name = ?) DESC, (LOCATE(?, customer_name) = 1) DESC, name, phone DESC
+         LIMIT 10"
+    );
+    $statement->execute([$query, $query, $query]);
+    $matches = [];
+    $previousName = null;
+    foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        // A sale without a phone should not duplicate an existing named contact.
+        if ($row['phone'] === '' && $row['name'] === $previousName) {
+            continue;
+        }
+        $matches[] = $row;
+        $previousName = $row['name'];
+    }
+    echo json_encode($matches, JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
 }
 
 function getStaff($pdo, $id) {

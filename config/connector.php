@@ -16,4 +16,10 @@ $pdo = new PDO(
     $dbPass,
     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
 );
-$pdo->exec("USE `$dbName`");
+if (defined('LOGIN_CONTROLLER')) {
+    define('INSTALL_APP', true);
+    require_once __DIR__ . '/../install/bootstrap.php';
+    $initializedUsers = ensureImsSchema($pdo, $dbName);
+} else {
+    $pdo->exec("USE `$dbName`");
+}

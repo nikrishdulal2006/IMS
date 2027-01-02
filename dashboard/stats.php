@@ -43,41 +43,9 @@ $pageTitle = $view === 'list' && $stockFilter === 'low'
     : ($pageTitles[$view] ?? 'Dashboard');
 
 if ($view === 'overview') {
-    $period = $_GET['period'] ?? 'month';
-    $period = in_array($period, ['day', 'week', 'month', 'year'], true) ? $period : 'month';
     $today = new DateTimeImmutable('today');
-
-    if ($period === 'day') {
-        $periodStart = $today;
-        $periodEnd = $today;
-        $trendSql = 'SELECT HOUR(created_at) AS bucket, SUM(total) AS amount
-                     FROM sales WHERE sale_date = ? GROUP BY HOUR(created_at)';
-    } elseif ($period === 'week') {
-        $periodStart = $today->modify('monday this week');
-        $periodEnd = $today;
-        $trendSql = 'SELECT sale_date AS bucket, SUM(total) AS amount
-                     FROM sales WHERE sale_date BETWEEN ? AND ? GROUP BY sale_date';
-    } elseif ($period === 'year') {
-        $periodStart = $today->setDate((int)$today->format('Y'), 1, 1);
-        $periodEnd = $today;
-        $trendSql = "SELECT DATE_FORMAT(sale_date, '%Y-%m') AS bucket, SUM(total) AS amount
-                     FROM sales WHERE sale_date BETWEEN ? AND ?
-                     GROUP BY DATE_FORMAT(sale_date, '%Y-%m')";
-    } else {
-        $periodStart = $today->modify('first day of this month');
-        $periodEnd = $today;
-        $trendSql = 'SELECT sale_date AS bucket, SUM(total) AS amount
-                     FROM sales WHERE sale_date BETWEEN ? AND ? GROUP BY sale_date';
-    }
-
-    $startDate = $periodStart->format('Y-m-d');
-    $endDate = $periodEnd->format('Y-m-d');
-    $periodLabels = [
-        'day' => 'Today',
-        'week' => 'This week',
-        'month' => 'This month',
-        'year' => 'This year',
-    ];
+    $startDate = $today->format('Y-m-01');
+    $endDate = $today->format('Y-m-d');
 
     $salesStatement = $pdo->prepare(
         'SELECT COUNT(*) AS transactions, COALESCE(SUM(total), 0) AS revenue,
@@ -85,50 +53,22 @@ if ($view === 'overview') {
          FROM sales WHERE sale_date BETWEEN ? AND ?'
     );
     $salesStatement->execute([$startDate, $endDate]);
-    $periodSales = $salesStatement->fetch(PDO::FETCH_ASSOC);
+    $monthSales = $salesStatement->fetch(PDO::FETCH_ASSOC);
 
-    $trendStatement = $pdo->prepare($trendSql);
-    $trendStatement->execute($period === 'day' ? [$startDate] : [$startDate, $endDate]);
-    $trendRows = $trendStatement->fetchAll(PDO::FETCH_ASSOC);
-    $trendMap = [];
-    foreach ($trendRows as $row) {
-        $trendMap[(string)$row['bucket']] = (float)$row['amount'];
-    }
+    $trendStatement = $pdo->prepare(
+        'SELECT DAY(sale_date), SUM(total)
+         FROM sales WHERE sale_date BETWEEN ? AND ? GROUP BY sale_date'
+    );
+    $trendStatement->execute([$startDate, $endDate]);
+    $dailySales = $trendStatement->fetchAll(PDO::FETCH_KEY_PAIR);
 
     $salesTrend = [];
-    if ($period === 'day') {
-        for ($hour = 0; $hour < 24; $hour++) {
-            $salesTrend[] = [
-                'label' => $hour === 0 ? '12a' : ($hour < 12 ? $hour . 'a' : ($hour === 12 ? '12p' : ($hour - 12) . 'p')),
-                'value' => $trendMap[(string)$hour] ?? 0.0,
-            ];
-        }
-    } elseif ($period === 'week') {
-        for ($day = 0; $day < 7; $day++) {
-            $date = $periodStart->modify('+' . $day . ' days');
-            $salesTrend[] = ['label' => $date->format('D'), 'value' => $trendMap[$date->format('Y-m-d')] ?? 0.0];
-        }
-    } elseif ($period === 'year') {
-        for ($month = 1; $month <= (int)$today->format('n'); $month++) {
-            $bucket = sprintf('%s-%02d', $today->format('Y'), $month);
-            $salesTrend[] = [
-                'label' => $today->setDate((int)$today->format('Y'), $month, 1)->format('M'),
-                'value' => $trendMap[$bucket] ?? 0.0,
-            ];
-        }
-    } else {
-        $daysInMonth = (int)$today->format('j');
-        for ($day = 1; $day <= $daysInMonth; $day++) {
-            $date = $periodStart->setDate(
-                (int)$periodStart->format('Y'),
-                (int)$periodStart->format('n'),
-                $day
-            );
-            $salesTrend[] = [
-                'label' => $day % 5 === 0 || $day === 1 || $day === $daysInMonth ? (string)$day : '',
-                'value' => $trendMap[$date->format('Y-m-d')] ?? 0.0,
-            ];
-        }
+    $currentDay = (int)$today->format('j');
+    for ($day = 1; $day <= $currentDay; $day++) {
+        $salesTrend[] = [
+            'label' => $day === 1 || $day % 5 === 0 || $day === $currentDay ? (string)$day : '',
+            'value' => (float)($dailySales[$day] ?? 0),
+        ];
     }
 
     $topProductsStatement = $pdo->prepare(

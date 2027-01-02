@@ -27,6 +27,8 @@ $passwordChangeStatement->execute([(int)($_SESSION['user_id'] ?? 0)]);
 $mustChangePassword = (bool)$passwordChangeStatement->fetchColumn();
 if ($mustChangePassword) {
     $view = 'account';
+} else {
+    handleCustomerSearch($pdo);
 }
 
 $errorMessage = '';
@@ -123,9 +125,6 @@ if (
     }
 }
 
-$customers = $view === 'sale_add'
-    ? getCustomers($pdo)
-    : [];
 $saleFormToken = $view === 'sale_add' ? saleFormToken() : '';
 if (isset($_SESSION['ims_flash_success'])) {
     $successMessage = (string)$_SESSION['ims_flash_success'];

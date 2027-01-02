@@ -2,8 +2,7 @@
 /**
  * install/foreign_keys.php - connects related tables (same-named columns
  * stay in sync). The statements live in sql/02_foreign_keys.sql; this file
- * only checks and executes them. Included by install.php (which defines
- * INSTALL_APP). Do not open directly.
+ * only checks and executes them. Loaded by install/bootstrap.php.
  */
 
 if (!defined('INSTALL_APP')) {
@@ -28,9 +27,10 @@ function addForeignKeys(PDO $pdo): array
              WHERE t.product_id IS NOT NULL AND p.product_id IS NULL"
         )->fetchColumn();
         if ((int)$orphanCount > 0) {
-            throw new RuntimeException(
-                "Cannot add $name: $orphanCount $table.product_id values do not match products.product_id."
-            );
+            // Deleting products can leave historical rows with no matching parent.
+            // Keep those rows intact and still repair the other relationships.
+            error_log("IMS deferred $name: $orphanCount $table rows reference missing products.");
+            continue;
         }
         $pdo->exec($statement);
         $messages[] = "Added foreign key $name.";

@@ -12,7 +12,6 @@
   font-weight: 600;
 }
 
-.dashboard-filter,
 .overview-panel-heading,
 .sales-report-heading,
 .sales-summary-table-heading,
@@ -29,18 +28,11 @@
   gap: 8px;
 }
 
-.overview-date-range,
-.dashboard-filter label,
-.panel-period,
 .staff-count,
 .staff-added,
 .staff-number {
   color: var(--fg-muted);
   font-size: 13px;
-}
-
-.overview-date-range {
-  margin: 4px 0 0;
 }
 
 /* Keep both sale shortcuts, giving precedence to the local task. */
@@ -215,11 +207,6 @@
   width: 100%;
   min-width: 0;
   max-height: 232px;
-}
-
-/* The hourly chart needs room for all 24 labels. */
-.sales-chart:has(.chart-label:nth-of-type(13)) {
-  min-width: 640px;
 }
 
 .chart-grid-line {
@@ -618,16 +605,7 @@
     grid-row: 1;
   }
 
-  .dashboard-filter {
-    grid-column: 1 / -1;
-    justify-content: flex-start;
-  }
-
-  .dashboard-filter select {
-    flex: 1;
-  }
-
-  .sales-chart:not(:has(.chart-label:nth-of-type(13))) .chart-label {
+  .sales-chart .chart-label {
     font-size: 26px;
   }
 

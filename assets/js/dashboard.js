@@ -237,71 +237,11 @@ function initializeProductSuggestions() {
     });
 }
 
-function initializeSaleForm() {
-    const productSelect = document.getElementById('product_id');
-    const unitPriceInput = document.getElementById('unit_price');
-    const quantityInput = document.getElementById('quantity');
-    const preview = document.getElementById('tax-preview');
+function initializeCustomerSearch() {
     const customerNameInput = document.getElementById('customer_name');
-    const customerPhoneInput = document.getElementById('customer_phone');
-    const customerList = document.getElementById('customerList');
-    if (!productSelect || !unitPriceInput || !quantityInput || !preview
-        || !customerNameInput || !customerPhoneInput || !customerList) return;
-
-    const customers = readJsonData('existing-customers-data');
-    let selectedCustomer = null;
-
-    function closeCustomerList() {
-        customerList.style.display = 'none';
-    }
-
-    function renderCustomerList() {
-        const query = customerPhoneInput.value.trim().toLowerCase();
-        const matches = customers.filter(customer =>
-            customer.phone && customer.phone.toLowerCase().includes(query));
-
-        customerList.replaceChildren();
-        if (!matches.length) {
-            closeCustomerList();
-            return;
-        }
-
-        matches.forEach(customer => {
-            const button = document.createElement('button');
-            button.type = 'button';
-            button.className = 'pid-item';
-
-            const phone = document.createElement('span');
-            phone.className = 'pid-code';
-            phone.textContent = customer.phone;
-            button.appendChild(phone);
-
-            const name = document.createElement('span');
-            name.className = 'pid-meta';
-            name.textContent = customer.name;
-            button.appendChild(name);
-
-            button.addEventListener('mousedown', event => {
-                event.preventDefault();
-                customerNameInput.value = customer.name;
-                customerPhoneInput.value = customer.phone;
-                selectedCustomer = customer;
-                validateCustomerName();
-                closeCustomerList();
-            });
-            customerList.appendChild(button);
-        });
-        customerList.style.display = 'block';
-    }
-
-    customerPhoneInput.addEventListener('focus', renderCustomerList);
-    customerPhoneInput.addEventListener('input', () => {
-        if (selectedCustomer && customerPhoneInput.value !== selectedCustomer.phone) {
-            customerNameInput.value = '';
-            selectedCustomer = null;
-        }
-        renderCustomerList();
-    });
+    const phone = document.getElementById('customer_phone');
+    const list = document.getElementById('customerList');
+    if (!customerNameInput || !phone || !list) return;
 
     function validateCustomerName() {
         const name = customerNameInput.value;
@@ -312,21 +252,122 @@ function initializeSaleForm() {
     }
     validateCustomerName();
 
-    customerNameInput.addEventListener('input', () => {
+    let timer;
+    let request;
+    let active = -1;
+    let autoFilledPhone = '';
+
+    function closeList() {
+        clearTimeout(timer);
+        request?.abort();
+        request = null;
+        active = -1;
+        list.replaceChildren();
+        list.style.display = 'none';
+        customerNameInput.setAttribute('aria-expanded', 'false');
+        customerNameInput.removeAttribute('aria-activedescendant');
+    }
+
+    function selectCustomer(customer) {
+        customerNameInput.value = customer.name;
+        if (customer.phone) {
+            phone.value = customer.phone;
+            autoFilledPhone = customer.phone;
+        }
         validateCustomerName();
-        if (selectedCustomer && customerNameInput.value !== selectedCustomer.name) {
-            customerPhoneInput.value = '';
-            selectedCustomer = null;
+        closeList();
+    }
+
+    async function search(query) {
+        const controller = new AbortController();
+        request = controller;
+        // The hidden sale action input shadows form.action.
+        const url = new URL(customerNameInput.form.getAttribute('action'), document.baseURI);
+        url.searchParams.set('customer_search', query);
+        try {
+            const response = await fetch(url, {
+                mode: 'same-origin', cache: 'no-store', signal: controller.signal
+            });
+            if (!response.ok || response.redirected) return;
+            const matches = await response.json();
+            if (controller !== request || !Array.isArray(matches) || !matches.length) return;
+
+            matches.forEach((customer, index) => {
+                const option = document.createElement('div');
+                option.id = 'customer-option-' + index;
+                option.className = 'pid-item';
+                option.setAttribute('role', 'option');
+                option.setAttribute('aria-selected', 'false');
+                const name = document.createElement('span');
+                name.className = 'pid-code';
+                name.textContent = customer.name;
+                option.append(name);
+                if (customer.phone) {
+                    const number = document.createElement('span');
+                    number.className = 'pid-meta';
+                    number.textContent = customer.phone;
+                    option.append(number);
+                }
+                option.addEventListener('click', () => selectCustomer(customer));
+                list.append(option);
+            });
+            list.style.display = 'block';
+            customerNameInput.setAttribute('aria-expanded', 'true');
+        } catch {
+            // Manual entry stays available if a lookup fails or is cancelled.
+            if (controller === request) closeList();
+        }
+    }
+
+    function queueSearch(event) {
+        closeList();
+        const query = customerNameInput.value.trim();
+        if (query && !event.isComposing && window.fetch && window.AbortController) {
+            timer = setTimeout(() => search(query), 250);
+        }
+    }
+
+    customerNameInput.addEventListener('input', event => {
+        validateCustomerName();
+        // Only clear a number that this lookup filled and the user hasn't edited.
+        if (autoFilledPhone && phone.value === autoFilledPhone) phone.value = '';
+        autoFilledPhone = '';
+        queueSearch(event);
+    });
+    customerNameInput.addEventListener('compositionend', queueSearch);
+    customerNameInput.addEventListener('focus', queueSearch);
+    customerNameInput.addEventListener('blur', closeList);
+    list.addEventListener('mousedown', event => event.preventDefault());
+    customerNameInput.addEventListener('keydown', event => {
+        if (event.isComposing) return;
+        if (event.key === 'Escape') {
+            closeList();
+        } else if (event.key === 'Enter' && active >= 0) {
+            event.preventDefault();
+            list.children[active].click();
+        } else if (list.childElementCount && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+            event.preventDefault();
+            const count = list.childElementCount;
+            if (active >= 0) list.children[active].setAttribute('aria-selected', 'false');
+            active = event.key === 'ArrowDown' ? (active + 1) % count : (active <= 0 ? count - 1 : active - 1);
+            const option = list.children[active];
+            option.setAttribute('aria-selected', 'true');
+            customerNameInput.setAttribute('aria-activedescendant', option.id);
+            option.scrollIntoView({ block: 'nearest' });
         }
     });
+}
 
-    document.addEventListener('click', event => {
-        if (!event.target.closest('.customer-select-wrap')) closeCustomerList();
-    });
+function initializeSaleForm() {
+    const productSelect = document.getElementById('product_id');
+    const unitPriceInput = document.getElementById('unit_price');
+    const quantityInput = document.getElementById('quantity');
+    const preview = document.getElementById('tax-preview');
+    if (!productSelect || !unitPriceInput || !quantityInput || !preview) return;
 
     function toCents(value) {
         const parts = String(value).trim().split('.');
-        if (!/^\d+$/.test(parts[0]) || (parts[1] && !/^\d{1,2}$/.test(parts[1]))) return 0;
+        if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(value)) return null;
         return (Number(parts[0]) * 100) + Number((parts[1] || '').padEnd(2, '0'));
     }
 
@@ -337,16 +378,24 @@ function initializeSaleForm() {
     }
 
     function updateSalePreview() {
-        const unitPriceCents = toCents(unitPriceInput.value);
-        const quantity = Number.parseInt(quantityInput.value, 10) || 0;
-        if (unitPriceCents <= 0 || quantity <= 0) {
-            preview.style.display = 'none';
+        preview.style.display = 'none';
+        quantityInput.setCustomValidity('');
+        if (quantityInput.value && !/^\d+$/.test(quantityInput.value)) {
+            quantityInput.setCustomValidity('Quantity must be a whole number of at least 1.');
             return;
         }
+        if (!productSelect.value || !quantityInput.validity.valid) return;
 
-        const subtotalCents = unitPriceCents * quantity;
-        const vatPercent = Number.parseInt(preview.dataset.vatPercent, 10) || 0;
+        const unitPriceCents = toCents(unitPriceInput.value);
+        if (unitPriceCents === null) return;
+
+        const subtotalCents = unitPriceCents * quantityInput.valueAsNumber;
+        const vatPercent = Number(preview.dataset.vatPercent);
         const taxCents = Math.floor((subtotalCents * vatPercent + 50) / 100);
+        if (subtotalCents + taxCents > Number(preview.dataset.maxTotal)) {
+            quantityInput.setCustomValidity('The sale total exceeds the supported amount.');
+            return;
+        }
         document.getElementById('prev-sub').textContent = formatCurrency(subtotalCents);
         document.getElementById('prev-tax').textContent = formatCurrency(taxCents);
         document.getElementById('prev-total').textContent = formatCurrency(subtotalCents + taxCents);
@@ -355,7 +404,7 @@ function initializeSaleForm() {
 
     function updateSelectedProduct() {
         const option = productSelect.options[productSelect.selectedIndex];
-        if (option.value) {
+        if (option && option.value && !option.disabled) {
             unitPriceInput.value = option.dataset.price || '';
             quantityInput.max = option.dataset.stock || '';
         } else {
@@ -369,6 +418,17 @@ function initializeSaleForm() {
     updateSelectedProduct();
     unitPriceInput.addEventListener('input', updateSalePreview);
     quantityInput.addEventListener('input', updateSalePreview);
+
+    const form = productSelect.form;
+    const submitButton = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', event => {
+        if (submitButton.disabled) event.preventDefault();
+        else if (!event.defaultPrevented) submitButton.disabled = true;
+    });
+    window.addEventListener('pageshow', () => {
+        submitButton.disabled = false;
+        updateSelectedProduct();
+    });
 }
 
 initializeDeleteConfirmations();
@@ -377,4 +437,5 @@ initializeToastMessages();
 initializeNavigation();
 initializePasswordToggles();
 initializeProductSuggestions();
+initializeCustomerSearch();
 initializeSaleForm();

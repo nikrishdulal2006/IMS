@@ -11,9 +11,7 @@ if (!defined('DASHBOARD_CONTROLLER')) {
  * @var int $totalStock
  * @var float $totalValue
  * @var int $lowStockCount
- * @var string $period
- * @var array<string, string> $periodLabels
- * @var array{transactions: int|string, revenue: float|string, units: int|string} $periodSales
+ * @var array{transactions: int|string, revenue: float|string, units: int|string} $monthSales
  * @var list<array{label: string, value: float}> $salesTrend
  * @var list<array{id: int|string, name: string, product_id: string, quantity: int|string}> $lowStockProducts
  * @var list<array{bill_no: string, product_name: string, total: float|string, sale_date: string}> $recentSales
@@ -42,9 +40,9 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
         <div class="stat-footnote">Current price times quantity</div>
     </article>
     <article class="stat-card">
-        <div class="stat-label">Sales, <?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></div>
-        <div class="stat-value">Rs. <?php echo number_format((float)$periodSales['revenue'], 2); ?></div>
-        <div class="stat-footnote"><?php echo number_format((int)$periodSales['transactions']); ?> bills, <?php echo number_format((int)$periodSales['units']); ?> units sold</div>
+        <div class="stat-label">Sales this month</div>
+        <div class="stat-value">Rs. <?php echo number_format((float)$monthSales['revenue'], 2); ?></div>
+        <div class="stat-footnote"><?php echo number_format((int)$monthSales['transactions']); ?> bills, <?php echo number_format((int)$monthSales['units']); ?> units sold</div>
     </article>
     <article class="stat-card">
         <div class="stat-label">Low stock</div>
@@ -57,18 +55,17 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
     <article class="overview-panel">
         <div class="overview-panel-heading">
             <h2>Sales trend</h2>
-            <span class="panel-period"><?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></span>
         </div>
-        <?php if ((int)$periodSales['transactions'] === 0): ?>
+        <?php if ((int)$monthSales['transactions'] === 0): ?>
             <div class="empty-state">
-                <p>No sales in this period.</p>
+                <p>No sales this month.</p>
                 <a class="btn btn-primary" href="dashboard.php?view=sale_add">Record a sale</a>
             </div>
         <?php else: ?>
             <div class="chart-wrap">
                 <svg class="sales-chart" viewBox="0 0 780 218" role="img"
                      aria-labelledby="sales-chart-title sales-chart-description">
-                    <title id="sales-chart-title">Sales trend for <?php echo htmlspecialchars($periodLabels[$period], ENT_QUOTES, 'UTF-8'); ?></title>
+                    <title id="sales-chart-title">Daily sales this month</title>
                     <desc id="sales-chart-description">Sales totals in Nepali rupees.</desc>
                     <?php foreach ([0, 1, 2, 3] as $line): ?>
                         <?php $y = $chartTop + ($chartHeight / 3) * $line; ?>
@@ -133,7 +130,7 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
             <a class="btn btn-ghost btn-sm" href="dashboard.php?view=sales">Sales history</a>
         </div>
         <?php if (!$recentSales): ?>
-            <div class="empty-state"><p>No transactions in this period.</p></div>
+            <div class="empty-state"><p>No transactions this month.</p></div>
         <?php else: ?>
             <div class="table-wrap">
                 <table class="data-table">
@@ -159,7 +156,7 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
             <a class="btn btn-ghost btn-sm" href="dashboard.php?view=report">Reports</a>
         </div>
         <?php if (!$topProducts): ?>
-            <div class="empty-state"><p>No product sales in this period.</p></div>
+            <div class="empty-state"><p>No product sales this month.</p></div>
         <?php else: ?>
             <ul class="overview-list">
                 <?php foreach ($topProducts as $product): ?>

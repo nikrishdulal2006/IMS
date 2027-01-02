@@ -20,9 +20,8 @@ if (($_GET['action'] ?? '') === 'logout') {
     exit;
 }
 
-redirectAuthenticatedUser();
-
 require __DIR__ . '/login/bootstrap.php';
+redirectAuthenticatedUser();
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!validateCsrf()) {

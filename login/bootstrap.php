@@ -70,11 +70,17 @@ try {
     // shared DB connection (config/connector.php creates $pdo and selects ims)
     require_once __DIR__ . '/../config/connector.php';
 
+    if (!empty($initializedUsers)) {
+        // A session from the old users table cannot identify the new administrator.
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
+
     // login actions rely on associative fetch as the default
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
-} catch (PDOException $e) {
-    error_log('IMS sign-in database connection failed: ' . $e->getMessage());
+} catch (Throwable $e) {
+    error_log('IMS database startup failed: ' . $e->getMessage());
     http_response_code(500);
     require __DIR__ . '/../errors/500.php';
     exit;

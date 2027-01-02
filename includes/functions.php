@@ -7,6 +7,7 @@
 define('LOW_STOCK_THRESHOLD', 10);
 define('PRODUCT_COUNT_ALERT', 10);
 define('TAX_RATE', 0.13);
+define('SALE_MAX_TOTAL_CENTS', 999999999999); // sales.total is DECIMAL(12,2).
 
 // Password policy: 8+ chars with lowercase, uppercase, digit, and special char.
 define('PASSWORD_RULES', '/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/');
@@ -46,10 +47,11 @@ function logMovement(
     )->execute([$productCode, $type, $amt, $bal, $note]);
 }
 
+/** @param string|int|float $amount */
 function moneyToCents($amount): int
 {
     $value = trim((string)$amount);
-    if (!preg_match('/^\d+(?:\.\d{1,2})?$/', $value)) {
+    if (!preg_match('/^\d{1,10}(?:\.\d{1,2})?$/', $value)) {
         throw new DomainException('The product price is invalid.');
     }
 
@@ -84,6 +86,7 @@ function saleFormToken(): string
     return $token;
 }
 
+/** @param mixed $submittedToken */
 function consumeSaleFormToken($submittedToken): bool
 {
     if (session_status() === PHP_SESSION_NONE) {
@@ -113,7 +116,8 @@ function recordSale(
     string $customerPhone,
     string $note,
     string $saleDate,
-    ?string $staffName = null
+    ?string $staffName = null,
+    ?int $displayedPriceCents = null
 ): array {
     $pdo->beginTransaction();
     try {
@@ -125,20 +129,26 @@ function recordSale(
         }
 
         $oldQuantity = (int)$product['quantity'];
+        if ($oldQuantity <= 0) {
+            throw new DomainException('This product is out of stock. Select another product.');
+        }
         if ($quantity < 1 || $quantity > $oldQuantity) {
             throw new DomainException('Not enough stock. Available: ' . $oldQuantity . '.');
         }
 
         $unitPriceCents = moneyToCents($product['price']);
-        $maxTotalCents = 999999999999;
-        if ($unitPriceCents > intdiv($maxTotalCents, $quantity)) {
+        // The form price is only a consistency check. Bill from the locked row.
+        if ($displayedPriceCents !== null && $displayedPriceCents !== $unitPriceCents) {
+            throw new DomainException('The unit price changed. Review the new total and submit again. No sale was recorded.');
+        }
+        if ($unitPriceCents > intdiv(SALE_MAX_TOTAL_CENTS, $quantity)) {
             throw new DomainException('The sale total exceeds the supported amount.');
         }
         $subtotalCents = $unitPriceCents * $quantity;
         $taxPercent = (int)round(TAX_RATE * 100);
         $taxCents = intdiv(($subtotalCents * $taxPercent) + 50, 100);
         $totalCents = $subtotalCents + $taxCents;
-        if ($totalCents > $maxTotalCents) {
+        if ($totalCents > SALE_MAX_TOTAL_CENTS) {
             throw new DomainException('The sale total exceeds the supported amount.');
         }
 
@@ -270,6 +280,7 @@ function recordSaleFromPost(PDO $pdo): array
     };
     $pid = filter_var($postString('product_id'), FILTER_VALIDATE_INT);
     $qty = $postString('quantity');
+    $displayedPrice = $postString('unit_price');
     $note = $postString('note');
     $customerName = $postString('customer_name');
     $customerPhone = $postString('customer_phone');
@@ -277,7 +288,7 @@ function recordSaleFromPost(PDO $pdo): array
         return ['ok' => false, 'message' => 'Select a valid product.'];
     }
     if (!preg_match('/^\d+$/', $qty) || (int)$qty < 1) {
-        return ['ok' => false, 'message' => 'Quantity must be at least 1.'];
+        return ['ok' => false, 'message' => 'Quantity must be a whole number of at least 1.'];
     }
     if ($customerName === '') {
         return ['ok' => false, 'message' => 'Customer name is required.'];
@@ -291,8 +302,15 @@ function recordSaleFromPost(PDO $pdo): array
     if (preg_match('/^.{0,40}$/us', $customerPhone) !== 1) {
         return ['ok' => false, 'message' => 'Phone must be 40 characters or fewer.'];
     }
+    if ($customerPhone !== '' && !preg_match('/^\+?(?=.*\p{Nd})[\p{Nd} ()\-.]+$/u', $customerPhone)) {
+        return ['ok' => false, 'message' => 'Enter a valid phone number or leave it blank.'];
+    }
     if (preg_match('/^.{0,255}$/us', $note) !== 1) {
         return ['ok' => false, 'message' => 'Note must be 255 characters or fewer.'];
+    }
+    if ($displayedPrice === '') {
+        // Without JavaScript the first submission fills the read-only price.
+        return ['ok' => false, 'message' => 'No sale was recorded. Review the unit price below and submit again to confirm.'];
     }
 
     try {
@@ -304,7 +322,8 @@ function recordSaleFromPost(PDO $pdo): array
             $customerPhone,
             $note,
             date('Y-m-d'),
-            $_SESSION['username'] ?? 'admin'
+            $_SESSION['username'] ?? 'admin',
+            moneyToCents($displayedPrice)
         );
     } catch (DomainException $e) {
         return ['ok' => false, 'message' => $e->getMessage()];

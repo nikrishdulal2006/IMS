@@ -728,6 +728,7 @@ h2,
 }
 
 .pid-item:hover,
+.pid-item[aria-selected="true"],
 .pid-item:focus-visible {
   background: var(--surface-muted);
 }

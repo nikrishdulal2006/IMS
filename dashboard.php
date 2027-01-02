@@ -11,13 +11,13 @@ require_once __DIR__ . '/includes/functions.php';
 define('DASHBOARD_CONTROLLER', true);
 
 require_once __DIR__ . '/dashboard/helpers.php';
+handleCustomerSearch($pdo);
 require_once __DIR__ . '/dashboard/bootstrap.php';
 require_once __DIR__ . '/dashboard/handlers.php';
 require_once __DIR__ . '/dashboard/filters.php';
 
 require_once __DIR__ . '/dashboard/stats.php';
 
-$customers = $view === 'sale_add' ? getCustomers($pdo) : [];
 $saleFormToken = $view === 'sale_add' ? saleFormToken() : '';
 if (isset($_SESSION['ims_flash_success'])) {
     $successMessage = (string)$_SESSION['ims_flash_success'];

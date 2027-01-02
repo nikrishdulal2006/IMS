@@ -1,7 +1,4 @@
 <?php
 
-require_once __DIR__ . '/includes/auth.php';
-redirectAuthenticatedUser();
-
-header('Location: signin.php', true, 302);
-exit;
+// Run startup checks before rendering sign-in or redirecting a saved session.
+require __DIR__ . '/signin.php';

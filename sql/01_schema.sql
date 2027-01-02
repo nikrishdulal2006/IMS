@@ -2,7 +2,7 @@
 -- IMS Nepal - 01_schema.sql
 -- Creates the 6 core tables. Safe to re-run (IF NOT EXISTS).
 -- Run order: 01_schema.sql -> 02_foreign_keys.sql
--- This file is not executed by the application.
+-- IMS uses these statements when the database or a table is missing.
 -- =============================================================
 
 CREATE TABLE IF NOT EXISTS users (
