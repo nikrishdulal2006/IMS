@@ -186,6 +186,7 @@ if ($action === 'stock_in' || $action === 'stock_out') {
     } else {
         $amount = (int)$amt;
         $view = $ret === 'inventory' ? 'inventory' : 'list';
+        $updated = null;
         $pdo->beginTransaction();
         try {
             $productStatement = $pdo->prepare('SELECT * FROM products WHERE id = ? FOR UPDATE');
@@ -231,7 +232,6 @@ if ($action === 'stock_in' || $action === 'stock_out') {
             }
             $errorMessage = $e->getMessage();
             $detailProduct = $view === 'inventory' ? getProduct($pdo, $id) : null;
-            $product = $detailProduct;
             if ($view === 'inventory' && !$detailProduct) {
                 $view = 'list';
             }
@@ -242,8 +242,8 @@ if ($action === 'stock_in' || $action === 'stock_out') {
             throw $e;
         }
 
-        if ($errorMessage === '') {
-            $successMessage = 'Stock ' . ($action === 'stock_in' ? 'added: +' : 'removed: -') . $amount . ' ' . ($action === 'stock_in' ? 'to' : 'from') . ' "' . $product['name'] . '".';
+        if ($errorMessage === '' && $updated !== null) {
+            $successMessage = 'Stock ' . ($action === 'stock_in' ? 'added: +' : 'removed: -') . $amount . ' ' . ($action === 'stock_in' ? 'to' : 'from') . ' "' . $updated['name'] . '".';
             $detailProduct = $view === 'inventory' ? $updated : null;
         }
     }
