@@ -12,20 +12,11 @@ if (!defined('DASHBOARD_CONTROLLER')) {
  * @var float $totalValue
  * @var int $lowStockCount
  * @var array{transactions: int|string, revenue: float|string, units: int|string} $monthSales
- * @var list<array{label: string, value: float}> $salesTrend
+ * @var array{transactions: int|string, revenue: float|string, units: int|string} $todaySales
  * @var list<array{id: int|string, name: string, product_id: string, quantity: int|string}> $lowStockProducts
  * @var list<array{bill_no: string, product_name: string, total: float|string, sale_date: string}> $recentSales
  * @var list<array{product_name: string, units: int|string, revenue: float|string}> $topProducts
  */
-$chartValues = array_column($salesTrend, 'value');
-$chartMax = max(1, (float)max($chartValues ?: [0]));
-$chartCount = max(1, count($salesTrend));
-$chartLeft = 32;
-$chartTop = 16;
-$chartWidth = 720;
-$chartHeight = 160;
-$chartStep = $chartWidth / $chartCount;
-$barWidth = min(22, max(4, $chartStep * 0.62));
 ?>
 <div class="dashboard-overview">
 <section class="stats" aria-label="Business metrics">
@@ -54,46 +45,23 @@ $barWidth = min(22, max(4, $chartStep * 0.62));
 <section class="overview-grid">
     <article class="overview-panel">
         <div class="overview-panel-heading">
-            <h2>Sales trend</h2>
+            <h2>Today's sales</h2>
+            <a class="btn btn-ghost btn-sm" href="dashboard.php?view=sales">Sales history</a>
         </div>
-        <?php if ((int)$monthSales['transactions'] === 0): ?>
-            <div class="empty-state">
-                <p>No sales this month.</p>
-                <a class="btn btn-primary" href="dashboard.php?view=sale_add">Record a sale</a>
-            </div>
-        <?php else: ?>
-            <div class="chart-wrap">
-                <svg class="sales-chart" viewBox="0 0 780 218" role="img"
-                     aria-labelledby="sales-chart-title sales-chart-description">
-                    <title id="sales-chart-title">Daily sales this month</title>
-                    <desc id="sales-chart-description">Sales totals in Nepali rupees.</desc>
-                    <?php foreach ([0, 1, 2, 3] as $line): ?>
-                        <?php $y = $chartTop + ($chartHeight / 3) * $line; ?>
-                        <line class="chart-grid-line" x1="<?php echo $chartLeft; ?>" y1="<?php echo $y; ?>"
-                              x2="<?php echo $chartLeft + $chartWidth; ?>" y2="<?php echo $y; ?>"></line>
-                    <?php endforeach; ?>
-                    <?php foreach ($salesTrend as $index => $point): ?>
-                        <?php
-                        $barHeight = $point['value'] > 0 ? max(2, ($point['value'] / $chartMax) * $chartHeight) : 0;
-                        $x = $chartLeft + ($index * $chartStep) + (($chartStep - $barWidth) / 2);
-                        $y = $chartTop + $chartHeight - $barHeight;
-                        ?>
-                        <rect class="chart-bar" x="<?php echo number_format($x, 2, '.', ''); ?>"
-                              y="<?php echo number_format($y, 2, '.', ''); ?>"
-                              width="<?php echo number_format($barWidth, 2, '.', ''); ?>"
-                              height="<?php echo number_format($barHeight, 2, '.', ''); ?>">
-                            <title><?php echo htmlspecialchars($point['label'] . ': Rs. ' . number_format($point['value'], 2), ENT_QUOTES, 'UTF-8'); ?></title>
-                        </rect>
-                        <?php if ($point['label'] !== ''): ?>
-                            <text class="chart-label" x="<?php echo number_format($x + ($barWidth / 2), 2, '.', ''); ?>"
-                                  y="<?php echo $chartTop + $chartHeight + 20; ?>" text-anchor="middle">
-                                <?php echo htmlspecialchars($point['label'], ENT_QUOTES, 'UTF-8'); ?>
-                            </text>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                </svg>
-            </div>
-        <?php endif; ?>
+        <ul class="overview-list">
+            <li>
+                <span>Revenue</span>
+                <strong>Rs. <?php echo number_format((float)$todaySales['revenue'], 2); ?></strong>
+            </li>
+            <li>
+                <span>Bills recorded</span>
+                <strong><?php echo number_format((int)$todaySales['transactions']); ?></strong>
+            </li>
+            <li>
+                <span>Units sold</span>
+                <strong><?php echo number_format((int)$todaySales['units']); ?></strong>
+            </li>
+        </ul>
     </article>
 
     <article class="overview-panel">

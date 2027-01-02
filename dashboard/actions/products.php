@@ -29,6 +29,9 @@ function productNumberError(string $price, ?string $quantity = null): ?string
     if ($quantity !== null && !preg_match('/^\d+$/', $quantity)) {
         return 'Quantity must be a whole number of 0 or more.';
     }
+    if ($quantity !== null && (float)$quantity > 2147483647) {
+        return 'Quantity cannot exceed 2,147,483,647.';
+    }
 
     return null;
 }
@@ -96,13 +99,14 @@ if ($action === 'add') {
 
 if ($action === 'update') {
     $id = (int)($_POST['id'] ?? 0);
-    $name = trim($_POST['name'] ?? '');
-    $productId = trim($_POST['product_id'] ?? '');
-    $cat = trim($_POST['category'] ?? '');
     $price = trim($_POST['price'] ?? '');
+    $qty = trim(is_scalar($_POST['quantity'] ?? null) ? (string)$_POST['quantity'] : '');
     $desc = trim($_POST['description'] ?? '');
 
     $editProduct = getProduct($pdo, $id);
+    if ($editProduct && $qty !== '') {
+        $editProduct['quantity'] = $qty;
+    }
 
     if (!$editProduct) {
         $errorMessage = 'Product not found.';
@@ -110,23 +114,64 @@ if ($action === 'update') {
     } elseif ($price === '') {
         $errorMessage = 'Price is required.';
         $view = 'edit';
-    } elseif (($numberError = productNumberError($price)) !== null) {
+    } elseif ($qty === '') {
+        $errorMessage = 'Quantity is required.';
+        $view = 'edit';
+    } elseif (($numberError = productNumberError($price, $qty)) !== null) {
         $errorMessage = $numberError;
         $view = 'edit';
     } else {
-        /* Identity fields (name, product_id, category) are locked in Modify Product:
-           ignore the posted values and always keep the stored ones. */
-        $name = $editProduct['name'];
-        $productId  = $editProduct['product_id'];
-        $cat  = $editProduct['category'];
-        $c = $cat !== '' ? $cat : 'General';
+        $newQuantity = (int)$qty;
+        $pdo->beginTransaction();
+        try {
+            $productStatement = $pdo->prepare('SELECT * FROM products WHERE id = ? FOR UPDATE');
+            $productStatement->execute([$id]);
+            $product = $productStatement->fetch(PDO::FETCH_ASSOC);
 
-        $pdo->prepare("UPDATE products SET name=?, product_id=?, category=?, price=?, description=? WHERE id=?")
-            ->execute([$name, $productId, $c, round((float)$price, 2), $desc, $id]);
+            if (!$product) {
+                $pdo->rollBack();
+                $errorMessage = 'Product not found.';
+                $view = 'list';
+                $editProduct = null;
+            } else {
+                $oldQuantity = (int)$product['quantity'];
+                $quantityDelta = $newQuantity - $oldQuantity;
 
-        $successMessage = 'Product updated successfully.';
-        $view = 'list';
-        $editProduct = null;
+                $pdo->prepare('UPDATE products SET price = ?, quantity = ?, description = ? WHERE id = ?')
+                    ->execute([round((float)$price, 2), $newQuantity, $desc, $id]);
+
+                if ($quantityDelta !== 0) {
+                    $movementNote = $desc !== '' ? $desc : 'Quantity adjusted via Edit Product';
+                    logMovement(
+                        $pdo,
+                        (string)$product['product_id'],
+                        $quantityDelta > 0 ? 'in' : 'out',
+                        abs($quantityDelta),
+                        $newQuantity,
+                        $movementNote
+                    );
+                    checkStockNotification(
+                        $pdo,
+                        $product,
+                        $oldQuantity,
+                        $newQuantity
+                    );
+                }
+
+                $pdo->commit();
+                $successMessage = 'Product updated successfully.';
+                if ($quantityDelta !== 0) {
+                    $successMessage .= ' New quantity: ' . number_format($newQuantity) . ' units.';
+                }
+                $view = 'list';
+                $editProduct = null;
+            }
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            throw $e;
+        }
     }
 }
 

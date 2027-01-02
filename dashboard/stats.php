@@ -16,7 +16,13 @@ if (!defined('DASHBOARD_CONTROLLER')) {
 }
 
 // dashboard stats
-$statsRow = $pdo->query("SELECT COUNT(*) AS cnt, COALESCE(SUM(quantity), 0) AS total_stock, COALESCE(SUM(price * quantity), 0) AS total_value, SUM(CASE WHEN quantity <= " . LOW_STOCK_THRESHOLD . " THEN 1 ELSE 0 END) AS low_cnt FROM products")->fetch(PDO::FETCH_ASSOC);
+$statsRow = $pdo->query(
+    'SELECT COUNT(*) AS cnt,
+            COALESCE(SUM(quantity), 0) AS total_stock,
+            COALESCE(SUM(price * quantity), 0) AS total_value,
+            SUM(CASE WHEN quantity <= ' . LOW_STOCK_THRESHOLD . ' THEN 1 ELSE 0 END) AS low_cnt
+     FROM products'
+)->fetch(PDO::FETCH_ASSOC);
 
 $totalProducts = (int)$statsRow['cnt'];
 $totalStock = (int)$statsRow['total_stock'];
@@ -57,21 +63,13 @@ if ($view === 'overview') {
     $salesStatement->execute([$startDate, $endDate]);
     $monthSales = $salesStatement->fetch(PDO::FETCH_ASSOC);
 
-    $trendStatement = $pdo->prepare(
-        'SELECT DAY(sale_date), SUM(total)
-         FROM sales WHERE sale_date BETWEEN ? AND ? GROUP BY sale_date'
+    $todaySalesStatement = $pdo->prepare(
+        'SELECT COUNT(*) AS transactions, COALESCE(SUM(total), 0) AS revenue,
+                COALESCE(SUM(quantity), 0) AS units
+         FROM sales WHERE sale_date = ?'
     );
-    $trendStatement->execute([$startDate, $endDate]);
-    $dailySales = $trendStatement->fetchAll(PDO::FETCH_KEY_PAIR);
-
-    $salesTrend = [];
-    $currentDay = (int)$today->format('j');
-    for ($day = 1; $day <= $currentDay; $day++) {
-        $salesTrend[] = [
-            'label' => $day === 1 || $day % 5 === 0 || $day === $currentDay ? (string)$day : '',
-            'value' => (float)($dailySales[$day] ?? 0),
-        ];
-    }
+    $todaySalesStatement->execute([$endDate]);
+    $todaySales = $todaySalesStatement->fetch(PDO::FETCH_ASSOC);
 
     $topProductsStatement = $pdo->prepare(
         'SELECT product_name, product_id, SUM(quantity) AS units, SUM(total) AS revenue

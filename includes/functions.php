@@ -43,7 +43,7 @@ function logMovement(
 ): void {
     $pdo->prepare(
         'INSERT INTO movements (product_id, type, amount, balance_after, note)
-         VALUES (?, ?, ?, ?, ?)'
+         VALUES (?, ?, ?, ?, LEFT(?, 255))'
     )->execute([$productCode, $type, $amt, $bal, $note]);
 }
 

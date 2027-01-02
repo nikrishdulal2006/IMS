@@ -62,10 +62,6 @@
   border-color: var(--highlight-hover);
 }
 
-:root[data-theme="dark"] .chart-bar {
-  fill: var(--highlight);
-}
-
 :root[data-theme="dark"] .badge-read {
   color: var(--success);
 }
@@ -143,7 +139,7 @@
   text-underline-offset: 2px;
 }
 
-/* Use the same column edges for the trend, lists and transaction ledger. */
+/* Use consistent column edges for overview panels and sales tables. */
 .overview-grid,
 .overview-lists,
 .sales-summary-grid {
@@ -155,12 +151,6 @@
 
 .overview-panel {
   overflow: hidden;
-}
-
-.overview-grid .overview-panel:has(.chart-wrap) {
-  align-self: stretch;
-  display: flex;
-  flex-direction: column;
 }
 
 .overview-panel-heading,
@@ -212,34 +202,6 @@
 
 .overview-panel .empty-state p {
   color: var(--fg-muted);
-}
-
-.chart-wrap {
-  display: grid;
-  align-items: center;
-  flex: 1;
-  overflow-x: auto;
-  padding: 12px 0 4px;
-}
-
-.sales-chart {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  max-height: 232px;
-}
-
-.chart-grid-line {
-  stroke: var(--border);
-}
-
-.chart-bar {
-  fill: var(--accent);
-}
-
-.chart-label {
-  fill: var(--fg-muted);
-  font-size: 15px;
 }
 
 .overview-list {
@@ -624,10 +586,6 @@
 
   .topbar-actions .icon-button {
     grid-row: 1;
-  }
-
-  .sales-chart .chart-label {
-    font-size: 26px;
   }
 
   .topbar-cta {

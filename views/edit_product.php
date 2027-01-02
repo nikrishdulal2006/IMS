@@ -11,7 +11,7 @@ if (!is_array($editProduct)) {
 ?>
 <div class="form-card">
     <h2>Edit Product #<?php echo (int)$editProduct['id']; ?></h2>
-    <p class="form-hint">Price and quantity update now. Past sales and movements stay untouched.</p>
+    <p class="form-hint">Price and quantity update now. Quantity changes are recorded in stock movements; past sales remain unchanged.</p>
 
     <form method="POST"
           action="dashboard.php?view=edit&id=<?php echo (int)$editProduct['id']; ?>">
@@ -45,8 +45,10 @@ if (!is_array($editProduct)) {
             </div>
 
             <div class="form-group">
-                <label>Current quantity</label>
-                <div class="form-readonly-value"><?php echo number_format((int)$editProduct['quantity']); ?> units</div>
+                <label for="edit-product-quantity">Quantity (units) <span class="req">*</span></label>
+                <input id="edit-product-quantity" type="number" name="quantity"
+                       min="0" max="2147483647" step="1" required
+                       value="<?php echo htmlspecialchars((string)$editProduct['quantity'], ENT_QUOTES, 'UTF-8'); ?>">
             </div>
 
             <div class="form-group full">
